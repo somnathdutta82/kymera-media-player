@@ -3,7 +3,7 @@
 ## After creating your repository on GitHub, run these commands:
 
 # 1. Add your GitHub repository as remote (replace YOUR_USERNAME with your GitHub username)
-git remote add origin https://github.com/YOUR_USERNAME/electron-video-player.git
+git remote add origin https://github.com/YOUR_USERNAME/kymera-media-player.git
 
 # 2. Set the default branch name to main (GitHub's new default)
 git branch -M main
@@ -12,7 +12,7 @@ git branch -M main
 git push -u origin main
 
 ## Alternative: If you prefer SSH (if you have SSH keys set up)
-# git remote add origin git@github.com:YOUR_USERNAME/electron-video-player.git
+# git remote add origin git@github.com:YOUR_USERNAME/kymera-media-player.git
 # git branch -M main
 # git push -u origin main
 
@@ -21,7 +21,7 @@ git push -u origin main
 
 ## Project Structure Being Uploaded:
 - Source code in TypeScript
-- Modern Electron video player
+- Kymera Media Player (Electron-based)
 - YouTube search and download functionality
 - Instagram content download support
 - FFmpeg integration

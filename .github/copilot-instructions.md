@@ -1,9 +1,9 @@
 <!-- Use this file to provide workspace-specific custom instructions to Copilot. For more details, visit https://code.visualstudio.com/docs/copilot/copilot-customization#_use-a-githubcopilotinstructionsmd-file -->
 - [x] Verify that the copilot-instructions.md file in the .github directory is created.
 
-- [x] Clarify Project Requirements - Electron video player with TypeScript, FFmpeg support for x64/ARM architectures
+- [x] Clarify Project Requirements - Electron-based Kymera Media Player with TypeScript, FFmpeg support for x64/ARM architectures
 
-- [x] Scaffold the Project - Created Electron video player project structure with TypeScript, main process, renderer, and FFmpeg integration
+- [x] Scaffold the Project - Created Kymera Media Player project structure with TypeScript, main process, renderer, and FFmpeg integration
 
 - [x] Customize the Project - Implemented video player features: file opening, playback controls, metadata display, keyboard shortcuts, drag & drop
 
@@ -11,7 +11,7 @@
 
 - [x] Compile the Project - Successfully built TypeScript to JavaScript, resolved all compilation errors
 
-- [x] Create and Run Task - Created and launched Electron video player application successfully
+- [x] Create and Run Task - Created and launched Kymera Media Player application successfully
 
 - [x] Launch the Project - Application is running and ready for use
 
@@ -21,7 +21,7 @@
 
 ### Instagram Download Integration
 - [x] **Enhanced Instagram Service** - Implemented professional-grade Instagram download functionality similar to fastvideosave.net
-- [x] **Multi-Method Fallback System** - 4-tier download approach: yt-dlp-exec → yt-dlp-wrap → system yt-dlp → youtube-dl
+- [x] **Robust Download Flow** - yt-dlp-exec with smart cookie fallback (Chrome/Edge)
 - [x] **Advanced URL Pattern Recognition** - Supports all Instagram formats: posts, reels, stories, TV, short URLs
 - [x] **Browser-like Request Handling** - Real Chrome User-Agent, Instagram-specific headers, cookie integration
 - [x] **Enhanced Error Handling** - Detailed error messages with specific troubleshooting tips

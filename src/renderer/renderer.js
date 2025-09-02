@@ -14,6 +14,7 @@ class VideoPlayerController {
         this.nextBtn = document.getElementById('nextBtn');
         this.fullscreenBtn = document.getElementById('fullscreenBtn');
         this.recordBtn = document.getElementById('recordBtn');
+        this.trimBtn = document.getElementById('trimBtn');
         this.muteBtn = document.getElementById('muteBtn');
         this.volumeSlider = document.getElementById('volumeSlider');
         this.progressSlider = document.getElementById('progressSlider');
@@ -46,11 +47,38 @@ class VideoPlayerController {
         this.searchResults = document.getElementById('searchResults');
         
         // Instagram modal elements
-        this.instagramModal = document.getElementById('instagramModal');
-        this.closeInstagramModal = document.getElementById('closeInstagramModal');
+    this.instagramModal = document.getElementById('instagramModal');
+    // Rename to avoid clashing with the closeInstagramModal() method
+    this.closeInstagramModalBtn = document.getElementById('closeInstagramModal');
         this.instagramUrlInput = document.getElementById('instagramUrlInput');
         this.instagramDownloadButton = document.getElementById('instagramDownloadButton');
         this.instagramResults = document.getElementById('instagramResults');
+        
+        // Trim modal elements
+        this.trimModal = document.getElementById('trimModal');
+        this.closeTrimModal = document.getElementById('closeTrimModal');
+        this.trimStartTime = document.getElementById('trimStartTime');
+        this.trimEndTime = document.getElementById('trimEndTime');
+        this.setCurrentStartBtn = document.getElementById('setCurrentStartBtn');
+        this.setCurrentEndBtn = document.getElementById('setCurrentEndBtn');
+        this.trimVideoRadio = document.getElementById('trimVideo');
+        this.trimAudioRadio = document.getElementById('trimAudio');
+        this.previewTrimBtn = document.getElementById('previewTrimBtn');
+        this.executeTrimBtn = document.getElementById('executeTrimBtn');
+        
+        // Equalizer elements
+        this.equalizerBtn = document.getElementById('equalizerBtn');
+        this.equalizerModal = document.getElementById('equalizerModal');
+        this.closeEqualizerModal = document.getElementById('closeEqualizerModal');
+        this.masterGain = document.getElementById('masterGain');
+        this.masterGainValue = document.getElementById('masterGainValue');
+        this.resetEqualizer = document.getElementById('resetEqualizer');
+        this.saveEqualizerPreset = document.getElementById('saveEqualizerPreset');
+        this.toggleEqualizer = document.getElementById('toggleEqualizer');
+        this.bassBoost = document.getElementById('bassBoost');
+        this.trebleBoost = document.getElementById('trebleBoost');
+        this.compressor = document.getElementById('compressor');
+        this.reverb = document.getElementById('reverb');
         
         // Video info elements
         this.videoDuration = document.getElementById('videoDuration');
@@ -67,6 +95,24 @@ class VideoPlayerController {
         this.isYouTubePlayerActive = false;
         this.youTubePlayer = null;
         this.youTubeAPIReady = false;
+        
+        // Equalizer state
+        this.audioContext = null;
+        this.sourceNode = null;
+        this.gainNode = null;
+        this.equalizerFilters = [];
+        this.isEqualizerEnabled = false;
+        this.equalizerPresets = {
+            flat: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+            rock: [3, 2, -1, -2, 1, 2, 3, 4, 4, 3],
+            pop: [2, 1, 0, 1, 2, 2, 1, 0, 1, 2],
+            jazz: [2, 1, 0, 1, 2, 1, 0, 1, 2, 3],
+            classical: [3, 2, 1, 0, -1, -1, 0, 1, 2, 3],
+            'bass-boost': [6, 4, 2, 0, -1, -1, 0, 1, 2, 3],
+            'vocal-boost': [0, -1, -2, 0, 2, 4, 4, 3, 1, 0],
+            electronic: [4, 3, 0, -2, 0, 2, 3, 4, 4, 3]
+        };
+        this.equalizerFrequencies = [32, 63, 125, 250, 500, 1000, 2000, 4000, 8000, 16000];
         
         // Recording state
         this.mediaRecorder = null;
@@ -93,6 +139,8 @@ class VideoPlayerController {
         this.nextBtn.addEventListener('click', () => this.playNext());
         this.fullscreenBtn.addEventListener('click', () => this.toggleFullscreen());
         this.recordBtn.addEventListener('click', () => this.toggleRecording());
+        this.trimBtn.addEventListener('click', () => this.openTrimModal());
+        this.equalizerBtn.addEventListener('click', () => this.openEqualizerModal());
         
         // Playlist controls
         this.togglePlaylistBtn.addEventListener('click', () => this.togglePlaylist());
@@ -140,7 +188,7 @@ class VideoPlayerController {
         });
         
         // Instagram modal event listeners
-        this.closeInstagramModal.addEventListener('click', () => this.closeInstagramModal());
+    this.closeInstagramModalBtn.addEventListener('click', () => this.closeInstagramModal());
         this.instagramModal.addEventListener('click', (e) => {
             if (e.target === this.instagramModal) this.closeInstagramModal();
         });
@@ -148,6 +196,41 @@ class VideoPlayerController {
         this.instagramUrlInput.addEventListener('keypress', (e) => {
             if (e.key === 'Enter') this.downloadInstagramContent();
         });
+        
+        // Trim modal event listeners
+        this.closeTrimModal.addEventListener('click', () => this.closeTrimModalDialog());
+        this.trimModal.addEventListener('click', (e) => {
+            if (e.target === this.trimModal) this.closeTrimModalDialog();
+        });
+        this.setCurrentStartBtn.addEventListener('click', () => this.setCurrentTimeAsStart());
+        this.setCurrentEndBtn.addEventListener('click', () => this.setCurrentTimeAsEnd());
+        this.previewTrimBtn.addEventListener('click', () => this.previewTrim());
+        this.executeTrimBtn.addEventListener('click', () => this.executeTrim());
+        
+        // Equalizer modal event listeners
+        this.closeEqualizerModal.addEventListener('click', () => this.closeEqualizerModalDialog());
+        this.equalizerModal.addEventListener('click', (e) => {
+            if (e.target === this.equalizerModal) this.closeEqualizerModalDialog();
+        });
+        this.resetEqualizer.addEventListener('click', () => this.resetEqualizerSettings());
+        this.toggleEqualizer.addEventListener('click', () => this.toggleEqualizerState());
+        this.masterGain.addEventListener('input', (e) => this.updateMasterGain(e.target.value));
+        
+        // Equalizer frequency bands
+        document.querySelectorAll('.eq-slider').forEach(slider => {
+            slider.addEventListener('input', (e) => this.updateEqualizerBand(e.target.dataset.frequency, e.target.value));
+        });
+        
+        // Equalizer presets
+        document.querySelectorAll('.preset-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => this.applyEqualizerPreset(e.target.dataset.preset));
+        });
+        
+        // Audio effects
+        this.bassBoost.addEventListener('input', (e) => this.updateAudioEffect('bass', e.target.value));
+        this.trebleBoost.addEventListener('input', (e) => this.updateAudioEffect('treble', e.target.value));
+        this.compressor.addEventListener('input', (e) => this.updateAudioEffect('compressor', e.target.value));
+        this.reverb.addEventListener('input', (e) => this.updateAudioEffect('reverb', e.target.value));
         
         // Keyboard shortcuts
         document.addEventListener('keydown', (e) => this.onKeyDown(e));
@@ -164,7 +247,8 @@ class VideoPlayerController {
         if (window.electronAPI) {
             // Listen for video file selection from menu
             window.electronAPI.onVideoFileSelected((filePath) => {
-                this.loadVideo(filePath);
+                // Use Smart Import pipeline so remux/convert settings apply
+                this.handleSmartImport([filePath], { autoplayFirst: true });
             });
             
             // Listen for playback toggle from menu
@@ -212,6 +296,16 @@ class VideoPlayerController {
             border: 1px solid #444;
         `;
 
+        const settings = this.getUserSettings ? this.getUserSettings() : {
+            enableSmartRemux: true,
+            remuxAudioCodec: 'aac',
+            remuxAudioBitrate: '192k',
+            remuxContainer: '.mp4',
+            enableSmartAudioConvert: true,
+            audioOutExt: 'mp3',
+            audioOutBitrate: '192k'
+        };
+
         modalContent.innerHTML = `
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
                 <h2 style="margin: 0; color: #fff;">Settings</h2>
@@ -248,7 +342,49 @@ class VideoPlayerController {
                     Open Video File
                 </button>
             </div>
-            <div style="text-align: right;">
+            <div style="margin-top:16px;">
+                <h3 style="color: #ccc; margin-bottom: 8px;">Smart Import</h3>
+                <div style="font-size: 12px; color: #aaa; line-height: 1.6;">
+                    <label style="display:flex; align-items:center; gap:8px; margin-bottom:8px;">
+                        <input type="checkbox" id="enableSmartRemux" ${settings.enableSmartRemux ? 'checked' : ''} />
+                        Enable Smart Remux (copy video, transcode unsupported audio to AAC)
+                    </label>
+                    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px; margin-left:24px;">
+                        <label>Audio Codec
+                            <select id="remuxAudioCodec" style="width:100%; background:#1f1f1f; color:#fff; border:1px solid #444; padding:6px; border-radius:4px;">
+                                <option value="aac" ${settings.remuxAudioCodec==='aac'?'selected':''}>AAC</option>
+                                <option value="mp3" ${settings.remuxAudioCodec==='mp3'?'selected':''}>MP3</option>
+                            </select>
+                        </label>
+                        <label>Audio Bitrate
+                            <input id="remuxAudioBitrate" value="${settings.remuxAudioBitrate}" placeholder="192k" style="width:100%; background:#1f1f1f; color:#fff; border:1px solid #444; padding:6px; border-radius:4px;"/>
+                        </label>
+                        <label>Container
+                            <select id="remuxContainer" style="width:100%; background:#1f1f1f; color:#fff; border:1px solid #444; padding:6px; border-radius:4px;">
+                                <option value=".mp4" ${settings.remuxContainer==='.mp4'?'selected':''}>MP4</option>
+                                <option value=".webm" ${settings.remuxContainer==='.webm'?'selected':''}>WebM</option>
+                            </select>
+                        </label>
+                    </div>
+                    <label style="display:flex; align-items:center; gap:8px; margin:12px 0 8px;">
+                        <input type="checkbox" id="enableSmartAudioConvert" ${settings.enableSmartAudioConvert ? 'checked' : ''} />
+                        Enable Smart Audio Convert (unsupported audio → MP3/FLAC)
+                    </label>
+                    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px; margin-left:24px;">
+                        <label>Audio Output
+                            <select id="audioOutExt" style="width:100%; background:#1f1f1f; color:#fff; border:1px solid #444; padding:6px; border-radius:4px;">
+                                <option value="mp3" ${settings.audioOutExt==='mp3'?'selected':''}>MP3</option>
+                                <option value="flac" ${settings.audioOutExt==='flac'?'selected':''}>FLAC</option>
+                            </select>
+                        </label>
+                        <label>Audio Bitrate
+                            <input id="audioOutBitrate" value="${settings.audioOutBitrate}" placeholder="192k" style="width:100%; background:#1f1f1f; color:#fff; border:1px solid #444; padding:6px; border-radius:4px;"/>
+                        </label>
+                    </div>
+                </div>
+            </div>
+            <div style="text-align: right; margin-top: 16px;">
+                <button id="saveSettingsBtn" style="background: #28a745; border: none; color: white; padding: 8px 16px; border-radius: 4px; cursor: pointer; margin-right: 8px;">Save</button>
                 <button id="closeSettingsBtn" style="background: #007acc; border: none; color: white; padding: 8px 16px; border-radius: 4px; cursor: pointer;">Close</button>
             </div>
         `;
@@ -267,13 +403,30 @@ class VideoPlayerController {
 
         document.getElementById('closeSettings').addEventListener('click', closeModal);
         document.getElementById('closeSettingsBtn').addEventListener('click', closeModal);
+        const saveBtn = document.getElementById('saveSettingsBtn');
+        if (saveBtn) {
+            saveBtn.addEventListener('click', () => {
+                const newSettings = {
+                    enableSmartRemux: document.getElementById('enableSmartRemux').checked,
+                    remuxAudioCodec: document.getElementById('remuxAudioCodec').value,
+                    remuxAudioBitrate: document.getElementById('remuxAudioBitrate').value || '192k',
+                    remuxContainer: document.getElementById('remuxContainer').value,
+                    enableSmartAudioConvert: document.getElementById('enableSmartAudioConvert').checked,
+                    audioOutExt: document.getElementById('audioOutExt').value,
+                    audioOutBitrate: document.getElementById('audioOutBitrate').value || '192k'
+                };
+                this.saveUserSettings(newSettings);
+                this.showNotification('Settings saved', 'success');
+            });
+        }
         
         // Open video file button
-        document.getElementById('openVideoBtn').addEventListener('click', async () => {
+    document.getElementById('openVideoBtn').addEventListener('click', async () => {
             try {
                 const filePath = await window.electronAPI.openVideoDialog();
                 if (filePath) {
-                    await this.loadVideo(filePath);
+            // Route through Smart Import for consistency
+            await this.handleSmartImport([filePath], { autoplayFirst: true });
                     closeModal(); // Close settings after opening video
                 }
             } catch (error) {
@@ -289,6 +442,40 @@ class VideoPlayerController {
             }
         };
         document.addEventListener('keydown', handleKeyDown);
+    }
+
+    getUserSettings() {
+        try {
+            const raw = localStorage.getItem('kymera_settings');
+            const parsed = raw ? JSON.parse(raw) : {};
+            return {
+                enableSmartRemux: parsed.enableSmartRemux ?? true,
+                remuxAudioCodec: parsed.remuxAudioCodec || 'aac',
+                remuxAudioBitrate: parsed.remuxAudioBitrate || '192k',
+                remuxContainer: parsed.remuxContainer || '.mp4',
+                enableSmartAudioConvert: parsed.enableSmartAudioConvert ?? true,
+                audioOutExt: parsed.audioOutExt || 'mp3',
+                audioOutBitrate: parsed.audioOutBitrate || '192k'
+            };
+        } catch {
+            return {
+                enableSmartRemux: true,
+                remuxAudioCodec: 'aac',
+                remuxAudioBitrate: '192k',
+                remuxContainer: '.mp4',
+                enableSmartAudioConvert: true,
+                audioOutExt: 'mp3',
+                audioOutBitrate: '192k'
+            };
+        }
+    }
+
+    saveUserSettings(settings) {
+        try {
+            localStorage.setItem('kymera_settings', JSON.stringify(settings));
+        } catch (e) {
+            console.warn('Failed to save settings:', e);
+        }
     }
 
     // YouTube Search Methods
@@ -689,7 +876,7 @@ class VideoPlayerController {
                 
                 // Automatically add to playlist if file exists
                 if (result.filePath) {
-                    this.addToPlaylist(result.filePath, result.filename);
+                    this.addToPlaylist([result.filePath]);
                     console.log(`Added to playlist: ${result.filePath}`);
                 }
                 
@@ -906,11 +1093,77 @@ class VideoPlayerController {
                     this.currentPlaylistIndex = this.playlist.length - 1;
                 }
                 
-                // Get video metadata
-                const metadata = await window.electronAPI.getVideoMetadata(src);
-                
-                // Load video in player
-                this.video.src = `file://${src}`;
+                // Helper: simple extension getter
+                const getExt = (p) => {
+                    const m = /\.([^.\\/]+)$/.exec(p);
+                    return m ? ('.' + m[1].toLowerCase()) : '';
+                };
+
+                // List of known containers that Chromium can usually play directly
+                const nativeContainers = new Set(['.mp4', '.webm', '.ogg', '.ogv']);
+                const conditionallyNative = new Set(['.mkv', '.mov']); // depends on codecs
+                const needsConvert = new Set(['.avi', '.wmv', '.asf', '.flv', '.ts', '.m2ts', '.vob']);
+
+                const ext = getExt(src);
+
+                // Get metadata for codec-based decisions
+                let metadata = null;
+                try { metadata = await window.electronAPI.getVideoMetadata(src); } catch (_) {}
+
+                // Decide if playable as-is
+                const isCodecFriendly = () => {
+                    if (!metadata) return false;
+                    const v = (metadata.streams || []).find(s => s.codecType === 'video');
+                    const a = (metadata.streams || []).find(s => s.codecType === 'audio');
+                    const videoOk = v && ['h264', 'avc1', 'vp8', 'vp9', 'av1'].includes(String(v.codecName).toLowerCase());
+                    const audioOk = !a || ['aac', 'mp4a', 'opus', 'vorbis'].includes(String(a.codecName).toLowerCase());
+                    return !!videoOk && !!audioOk;
+                };
+
+                // Show detected codecs in a subtle status/notification for transparency
+                if (metadata) {
+                    const v = (metadata.streams || []).find(s => s.codecType === 'video');
+                    const a = (metadata.streams || []).find(s => s.codecType === 'audio');
+                    const vName = v && v.codecName ? String(v.codecName).toUpperCase() : 'Unknown';
+                    const aName = a && a.codecName ? String(a.codecName).toUpperCase() : 'None';
+                    this.setStatus(`Detected codecs — Video: ${vName}, Audio: ${aName}`);
+                }
+
+                let finalPath = src;
+                const shouldConvert = (
+                    needsConvert.has(ext) ||
+                    (conditionallyNative.has(ext) && !isCodecFriendly())
+                ) ? true : false;
+
+                if (shouldConvert) {
+                    this.showNotification('Converting to MP4 (H.264/AAC) for compatibility...', 'info');
+
+                    // Build output path next to source
+                    const outPath = src.replace(/\.[^.\\/]+$/, '') + '_converted.mp4';
+                    try {
+                        finalPath = await window.electronAPI.convertVideo(src, outPath, {
+                            format: 'mp4',
+                            videoCodec: 'libx264',
+                            audioCodec: 'aac',
+                            // Optional: quality/resolution knobs could be added
+                        });
+                        this.showNotification('Conversion complete. Playing converted file.', 'success');
+
+                        // Update playlist entry with converted path
+                        if (this.currentPlaylistIndex >= 0 && this.currentPlaylistIndex < this.playlist.length) {
+                            this.playlist[this.currentPlaylistIndex].path = finalPath;
+                            this.playlist[this.currentPlaylistIndex].name = finalPath.split(/[\\\/]/).pop();
+                            this.renderPlaylist();
+                        }
+                    } catch (err) {
+                        console.error('Auto-conversion failed:', err);
+                        this.showNotification('Conversion failed. Attempting to play original file...', 'error');
+                        finalPath = src; // fallback to original
+                    }
+                }
+
+                // Load chosen file (original or converted)
+                this.video.src = `file://${finalPath}`;
                 this.video.load();
                 
                 // Use helper to show video player UI
@@ -1170,6 +1423,12 @@ class VideoPlayerController {
         const duration = this.videoPlayer.duration;
         this.totalTime.textContent = this.formatTime(duration);
         this.progressSlider.value = 0;
+        
+        // Initialize audio context and equalizer
+        this.initializeAudioContext();
+        
+        // Enable equalizer button
+        this.equalizerBtn.disabled = false;
     }
 
     onTimeUpdate() {
@@ -1229,22 +1488,9 @@ class VideoPlayerController {
         this.dropZone.classList.remove('drag-over');
         
         const files = Array.from(event.dataTransfer.files);
-        const videoFiles = files.filter(file => 
-            this.isVideoFile(file.name)
-        );
-
-        if (videoFiles.length === 0) {
-            this.setStatus('No video files found in dropped items');
-            return;
-        }
-
-        // Load first video and add remaining to playlist
-        this.loadVideo(videoFiles[0].path);
-        if (videoFiles.length > 1) {
-            videoFiles.slice(1).forEach(file => {
-                this.addToPlaylist(file.path);
-            });
-        }
+    // Smart import: handle audio/video; convert unsupported audio to mp3
+    const paths = files.map(f => f.path);
+    this.handleSmartImport(paths, { autoplayFirst: true });
     }
 
     onKeyDown(event) {
@@ -1364,7 +1610,14 @@ class VideoPlayerController {
     }
 
     addToPlaylist(filePaths) {
-        const newItems = filePaths.filter(path => {
+        // Accept a single string path or an array of paths
+        const paths = Array.isArray(filePaths)
+            ? filePaths
+            : (typeof filePaths === 'string' && filePaths.length > 0)
+                ? [filePaths]
+                : [];
+
+        const newItems = paths.filter(path => {
             return !this.playlist.some(item => item.path === path);
         }).map(path => ({
             path: path,
@@ -1479,22 +1732,77 @@ class VideoPlayerController {
         
         const files = event.dataTransfer.files;
         if (files.length > 0) {
-            const videoPaths = Array.from(files)
-                .filter(file => this.isVideoFile(file.name))
-                .map(file => file.path);
-            
-            if (videoPaths.length > 0) {
-                this.addToPlaylist(videoPaths);
-            } else {
-                this.setStatus('No valid video files found');
-            }
+            const paths = Array.from(files).map(f => f.path);
+            this.handleSmartImport(paths, { autoplayFirst: false });
         }
     }
 
     isVideoFile(filename) {
-        const videoExtensions = ['.mp4', '.avi', '.mov', '.mkv', '.webm', '.flv', '.m4v', '.wmv', '.3gp'];
+        const videoExtensions = ['.mp4', '.mkv', '.avi', '.mov', '.wmv', '.asf', '.flv', '.webm', '.ts', '.m2ts', '.vob', '.ogg', '.ogv', '.m4v', '.3gp'];
         const extension = filename.toLowerCase().substr(filename.lastIndexOf('.'));
         return videoExtensions.includes(extension);
+    }
+
+    // Smart import handler: accepts paths, ensures each is playable
+    async handleSmartImport(paths, { autoplayFirst } = { autoplayFirst: false }) {
+        if (!paths || paths.length === 0) {
+            this.setStatus('No files to import');
+            return;
+        }
+
+        this.setStatus('Processing media...', true);
+        const playablePaths = [];
+        const s = this.getUserSettings();
+        const options = {
+            enableSmartRemux: s.enableSmartRemux,
+            remuxAudioCodec: s.remuxAudioCodec,
+            remuxAudioBitrate: s.remuxAudioBitrate,
+            remuxContainer: s.remuxContainer,
+            enableSmartAudioConvert: s.enableSmartAudioConvert,
+            audioOutExt: s.audioOutExt,
+            audioOutBitrate: s.audioOutBitrate
+        };
+        for (let i = 0; i < paths.length; i++) {
+            const p = paths[i];
+            try {
+                const result = await window.electronAPI.ensurePlayableMedia(p, options);
+                if (result.error) {
+                    console.warn('Smart import error:', result.error);
+                }
+                const playable = result.playablePath || p;
+                playablePaths.push(playable);
+                if (result.remuxed) {
+                    this.showNotification(`Remuxed audio to ${s.remuxAudioCodec.toUpperCase()} for: ${this.prettyNameFromPath(playable)}`, 'success');
+                } else if (result.converted) {
+                    const fmt = (s.audioOutExt || 'mp3').toUpperCase();
+                    this.showNotification(`Converted to ${fmt}: ${this.prettyNameFromPath(playable)}`, 'success');
+                }
+            } catch (e) {
+                console.error('Smart import failed for', p, e);
+                playablePaths.push(p);
+            }
+        }
+
+        // Autoplay the first item
+        if (autoplayFirst && playablePaths.length > 0) {
+            await this.loadVideo(playablePaths[0]);
+        }
+
+        // Add remaining to playlist
+        const rest = autoplayFirst ? playablePaths.slice(1) : playablePaths;
+        if (rest.length > 0) {
+            this.addToPlaylist(rest);
+        }
+
+        this.setStatus('Media ready');
+    }
+
+    prettyNameFromPath(p) {
+        try {
+            return p.split(/[\\\/]/).pop();
+        } catch {
+            return p;
+        }
     }
 
     // Override the existing video ended handler to support playlist
@@ -1530,6 +1838,374 @@ class VideoPlayerController {
     setStatus(message, showSpinner = false) {
         this.statusText.textContent = message;
         this.loadingSpinner.style.display = showSpinner ? 'block' : 'none';
+    }
+
+    // Trim functionality methods
+    openTrimModal() {
+        if (!this.currentVideoPath) {
+            this.showNotification('Please load a video first', 'error');
+            return;
+        }
+        
+        this.trimModal.style.display = 'flex';
+        
+        // Reset form
+        this.trimStartTime.value = '00:00:00';
+        this.trimEndTime.value = this.formatTimeForInput(this.videoPlayer.duration || 0);
+        this.trimVideoRadio.checked = true;
+    }
+
+    closeTrimModalDialog() {
+        this.trimModal.style.display = 'none';
+    }
+
+    setCurrentTimeAsStart() {
+        if (!this.videoPlayer.currentTime) return;
+        this.trimStartTime.value = this.formatTimeForInput(this.videoPlayer.currentTime);
+    }
+
+    setCurrentTimeAsEnd() {
+        if (!this.videoPlayer.currentTime) return;
+        this.trimEndTime.value = this.formatTimeForInput(this.videoPlayer.currentTime);
+    }
+
+    formatTimeForInput(seconds) {
+        if (isNaN(seconds)) return '00:00:00';
+        
+        const hrs = Math.floor(seconds / 3600);
+        const mins = Math.floor((seconds % 3600) / 60);
+        const secs = Math.floor(seconds % 60);
+        
+        return `${hrs.toString().padStart(2, '0')}:${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+    }
+
+    parseTimeInput(timeStr) {
+        const parts = timeStr.split(':');
+        if (parts.length === 3) {
+            const hours = parseInt(parts[0]) || 0;
+            const minutes = parseInt(parts[1]) || 0;
+            const seconds = parseInt(parts[2]) || 0;
+            return hours * 3600 + minutes * 60 + seconds;
+        }
+        return 0;
+    }
+
+    previewTrim() {
+        const startTime = this.parseTimeInput(this.trimStartTime.value);
+        const endTime = this.parseTimeInput(this.trimEndTime.value);
+        
+        if (startTime >= endTime) {
+            this.showNotification('Start time must be before end time', 'error');
+            return;
+        }
+        
+        if (endTime > this.videoPlayer.duration) {
+            this.showNotification('End time cannot exceed video duration', 'error');
+            return;
+        }
+        
+        // Jump to start time for preview
+        this.videoPlayer.currentTime = startTime;
+        this.videoPlayer.play();
+        
+        this.showNotification(`Preview: Playing from ${this.trimStartTime.value} to ${this.trimEndTime.value}`, 'success');
+    }
+
+    async executeTrim() {
+        const startTime = this.trimStartTime.value;
+        const endTime = this.trimEndTime.value;
+        const extractAudioOnly = this.trimAudioRadio.checked;
+        
+        if (!startTime || !endTime) {
+            this.showNotification('Please set both start and end times', 'error');
+            return;
+        }
+        
+        const startSeconds = this.parseTimeInput(startTime);
+        const endSeconds = this.parseTimeInput(endTime);
+        
+        if (startSeconds >= endSeconds) {
+            this.showNotification('Start time must be before end time', 'error');
+            return;
+        }
+        
+        if (endSeconds > this.videoPlayer.duration) {
+            this.showNotification('End time cannot exceed video duration', 'error');
+            return;
+        }
+        
+        try {
+            this.setStatus('Trimming video...', true);
+            this.executeTrimBtn.disabled = true;
+            
+            // Generate output filename
+            const inputPath = this.currentVideoPath;
+            const pathObj = await window.electronAPI.getPathInfo(inputPath);
+            const extension = extractAudioOnly ? '.mp3' : '.mp4';
+            const timestamp = new Date().toISOString().replace(/[:]/g, '-').split('.')[0];
+            const outputPath = `${pathObj.dir}/${pathObj.name}_trimmed_${timestamp}${extension}`;
+            
+            // Call trim API
+            const result = await window.electronAPI.trimVideo(
+                inputPath,
+                outputPath,
+                startTime,
+                endTime,
+                extractAudioOnly
+            );
+            
+            if (result.success) {
+                this.showNotification(`${extractAudioOnly ? 'Audio' : 'Video'} trimmed successfully!`, 'success');
+                this.setStatus('Trim completed');
+                
+                // Add to playlist if it's a video
+                if (!extractAudioOnly) {
+                    this.addToPlaylist(outputPath);
+                }
+                
+                this.closeTrimModalDialog();
+            } else {
+                throw new Error(result.error || 'Trim operation failed');
+            }
+        } catch (error) {
+            console.error('Trim error:', error);
+            this.showNotification(`Trim failed: ${error.message}`, 'error');
+            this.setStatus('Trim failed');
+        } finally {
+            this.executeTrimBtn.disabled = false;
+            this.setStatus('');
+        }
+    }
+
+    // Equalizer functionality methods
+    initializeAudioContext() {
+        try {
+            // Create audio context if it doesn't exist
+            if (!this.audioContext) {
+                this.audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            }
+
+            // Create source node from video element if not already created
+            if (!this.sourceNode && this.videoPlayer) {
+                this.sourceNode = this.audioContext.createMediaElementSource(this.videoPlayer);
+                
+                // Create gain node for master volume
+                this.gainNode = this.audioContext.createGain();
+                
+                // Create equalizer filter nodes
+                this.createEqualizerFilters();
+                
+                // Connect the audio chain
+                this.connectAudioNodes();
+            }
+        } catch (error) {
+            console.error('Error initializing audio context:', error);
+            this.showNotification('Audio context initialization failed', 'error');
+        }
+    }
+
+    createEqualizerFilters() {
+        this.equalizerFilters = [];
+        
+        this.equalizerFrequencies.forEach((frequency, index) => {
+            const filter = this.audioContext.createBiquadFilter();
+            
+            if (index === 0) {
+                filter.type = 'lowshelf';
+            } else if (index === this.equalizerFrequencies.length - 1) {
+                filter.type = 'highshelf';
+            } else {
+                filter.type = 'peaking';
+                filter.Q.value = 1;
+            }
+            
+            filter.frequency.value = frequency;
+            filter.gain.value = 0;
+            
+            this.equalizerFilters.push(filter);
+        });
+    }
+
+    connectAudioNodes() {
+        if (!this.sourceNode || !this.gainNode || !this.equalizerFilters.length) return;
+        
+        // Connect source to first filter
+        this.sourceNode.connect(this.equalizerFilters[0]);
+        
+        // Connect filters in chain
+        for (let i = 0; i < this.equalizerFilters.length - 1; i++) {
+            this.equalizerFilters[i].connect(this.equalizerFilters[i + 1]);
+        }
+        
+        // Connect last filter to gain node
+        this.equalizerFilters[this.equalizerFilters.length - 1].connect(this.gainNode);
+        
+        // Connect gain node to destination
+        this.gainNode.connect(this.audioContext.destination);
+    }
+
+    openEqualizerModal() {
+        this.equalizerModal.style.display = 'flex';
+        this.updateEqualizerUI();
+    }
+
+    closeEqualizerModalDialog() {
+        this.equalizerModal.style.display = 'none';
+    }
+
+    updateEqualizerUI() {
+        // Update master gain display
+        this.masterGainValue.textContent = `${parseFloat(this.masterGain.value).toFixed(1)} dB`;
+        
+        // Update band value displays
+        document.querySelectorAll('.eq-slider').forEach(slider => {
+            const valueSpan = slider.parentElement.querySelector('.band-value');
+            valueSpan.textContent = `${parseFloat(slider.value).toFixed(1)} dB`;
+        });
+        
+        // Update effect value displays
+        this.updateEffectDisplay('bassBoost', this.bassBoost.value);
+        this.updateEffectDisplay('trebleBoost', this.trebleBoost.value);
+        this.updateEffectDisplay('compressor', this.compressor.value);
+        this.updateEffectDisplay('reverb', this.reverb.value);
+        
+        // Update toggle button text
+        this.toggleEqualizer.textContent = this.isEqualizerEnabled ? 'Disable Equalizer' : 'Enable Equalizer';
+        this.toggleEqualizer.classList.toggle('primary', !this.isEqualizerEnabled);
+        this.toggleEqualizer.classList.toggle('secondary', this.isEqualizerEnabled);
+        
+        // Update equalizer button state
+        this.equalizerBtn.classList.toggle('equalizer-active', this.isEqualizerEnabled);
+    }
+
+    updateEffectDisplay(effectId, value) {
+        const effectElement = document.getElementById(effectId);
+        if (effectElement) {
+            const valueSpan = effectElement.parentElement.querySelector('.effect-value');
+            if (valueSpan) {
+                valueSpan.textContent = parseFloat(value).toFixed(1);
+            }
+        }
+    }
+
+    updateMasterGain(value) {
+        if (this.gainNode) {
+            this.gainNode.gain.value = parseFloat(value);
+        }
+        this.masterGainValue.textContent = `${parseFloat(value).toFixed(1)} dB`;
+    }
+
+    updateEqualizerBand(frequency, gain) {
+        const freqIndex = this.equalizerFrequencies.indexOf(parseInt(frequency));
+        if (freqIndex !== -1 && this.equalizerFilters[freqIndex]) {
+            this.equalizerFilters[freqIndex].gain.value = parseFloat(gain);
+        }
+        
+        // Update value display
+        const slider = document.querySelector(`[data-frequency="${frequency}"]`);
+        if (slider) {
+            const valueSpan = slider.parentElement.querySelector('.band-value');
+            valueSpan.textContent = `${parseFloat(gain).toFixed(1)} dB`;
+        }
+    }
+
+    applyEqualizerPreset(presetName) {
+        if (!this.equalizerPresets[presetName]) return;
+        
+        const preset = this.equalizerPresets[presetName];
+        
+        // Update sliders and filters
+        document.querySelectorAll('.eq-slider').forEach((slider, index) => {
+            if (preset[index] !== undefined) {
+                slider.value = preset[index];
+                this.updateEqualizerBand(slider.dataset.frequency, preset[index]);
+            }
+        });
+        
+        // Update active preset button
+        document.querySelectorAll('.preset-btn').forEach(btn => {
+            btn.classList.toggle('active', btn.dataset.preset === presetName);
+        });
+        
+        this.showNotification(`Applied ${presetName} preset`, 'success');
+    }
+
+    resetEqualizerSettings() {
+        // Reset all frequency bands to 0
+        document.querySelectorAll('.eq-slider').forEach(slider => {
+            slider.value = 0;
+            this.updateEqualizerBand(slider.dataset.frequency, 0);
+        });
+        
+        // Reset master gain
+        this.masterGain.value = 0;
+        this.updateMasterGain(0);
+        
+        // Reset effects
+        this.bassBoost.value = 0;
+        this.trebleBoost.value = 0;
+        this.compressor.value = 0;
+        this.reverb.value = 0;
+        
+        // Apply flat preset
+        this.applyEqualizerPreset('flat');
+        
+        this.updateEqualizerUI();
+        this.showNotification('Equalizer reset to flat response', 'success');
+    }
+
+    toggleEqualizerState() {
+        this.isEqualizerEnabled = !this.isEqualizerEnabled;
+        
+        if (this.isEqualizerEnabled) {
+            this.initializeAudioContext();
+            this.showNotification('Equalizer enabled', 'success');
+        } else {
+            // Bypass equalizer by connecting source directly to destination
+            if (this.sourceNode && this.audioContext) {
+                this.sourceNode.disconnect();
+                this.sourceNode.connect(this.audioContext.destination);
+            }
+            this.showNotification('Equalizer disabled', 'success');
+        }
+        
+        this.updateEqualizerUI();
+    }
+
+    updateAudioEffect(effectType, value) {
+        // Note: These are simplified effect implementations
+        // In a production app, you'd want more sophisticated audio processing
+        
+        switch (effectType) {
+            case 'bass':
+                // Boost low frequencies
+                if (this.equalizerFilters[0]) {
+                    this.equalizerFilters[0].gain.value = parseFloat(value);
+                }
+                break;
+            case 'treble':
+                // Boost high frequencies
+                const lastFilter = this.equalizerFilters[this.equalizerFilters.length - 1];
+                if (lastFilter) {
+                    lastFilter.gain.value = parseFloat(value);
+                }
+                break;
+            case 'compressor':
+                // Basic compression simulation (simplified)
+                if (this.gainNode) {
+                    const compressionAmount = parseFloat(value) / 10;
+                    this.gainNode.gain.value = Math.max(0.1, 1 - compressionAmount);
+                }
+                break;
+            case 'reverb':
+                // Basic reverb simulation (very simplified)
+                // In a real implementation, you'd use ConvolverNode with impulse responses
+                console.log('Reverb effect:', value);
+                break;
+        }
+        
+        this.updateEffectDisplay(effectType === 'bass' ? 'bassBoost' : 
+                                effectType === 'treble' ? 'trebleBoost' : effectType, value);
     }
 }
 

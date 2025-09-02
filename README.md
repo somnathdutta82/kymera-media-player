@@ -1,6 +1,6 @@
-# 🎬 Electron Video Player
+# 🎬 Kymera Media Player
 
-A modern, feature-rich video player built with Electron and TypeScript, featuring YouTube search/download and Instagram content download capabilities.
+Kymera Media Player is a modern, feature-rich video player built with Electron and TypeScript, featuring YouTube search/download and Instagram content download capabilities.
 
 ![Electron](https://img.shields.io/badge/Electron-27.0.0-9FEAF9?style=for-the-badge&logo=electron&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.0-blue?style=for-the-badge&logo=typescript&logoColor=white)
@@ -41,7 +41,7 @@ A modern, feature-rich video player built with Electron and TypeScript, featurin
 - **High Quality**: MP4 downloads without watermarks
 - **Browser Integration**: Cookie support for authenticated content
 - **Smart Error Handling**: Helpful troubleshooting tips
-- **4-tier Fallback**: yt-dlp-exec → yt-dlp-wrap → system yt-dlp → youtube-dl
+- **Reliable Downloads**: Bundled yt-dlp-exec with smart cookie fallback (Chrome/Edge)
 
 ## 🚀 **Technology Stack**
 
@@ -49,7 +49,7 @@ A modern, feature-rich video player built with Electron and TypeScript, featurin
 - **Language**: TypeScript 5.0
 - **Frontend**: HTML5, CSS3, Vanilla JavaScript
 - **Video Processing**: FFmpeg integration (ffmpeg-static)
-- **Downloads**: yt-dlp-exec, yt-dlp-wrap, youtube-dl
+- **Downloads**: yt-dlp-exec
 - **Search**: youtube-sr for YouTube search
 - **Build System**: TypeScript compiler
 - **Architecture**: Supports x64 and ARM

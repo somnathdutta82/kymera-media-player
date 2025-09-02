@@ -1,6 +1,6 @@
-# Enhanced Electron Video Player
+# Kymera Media Player (Enhanced)
 
-A feature-rich cross-platform video player built with Electron, TypeScript, and FFmpeg. Supports local video files, playlist management, recording capabilities, and YouTube integration with advanced download functionality.
+A feature-rich cross-platform media player built with Electron, TypeScript, and FFmpeg. Supports local video files, playlist management, recording capabilities, and YouTube/Instagram integration with advanced download functionality.
 
 ## 🚀 Features
 
@@ -127,10 +127,8 @@ The app uses secure IPC communication between main and renderer processes:
 ### YouTube Download Enhancement
 The application now includes multiple download methods with automatic fallback:
 
-1. **yt-dlp-exec** (Primary): Built-in yt-dlp binary 
-2. **yt-dlp-wrap** (Secondary): Uses system yt-dlp if available
-3. **System yt-dlp** (Tertiary): Command-line yt-dlp
-4. **youtube-dl** (Fallback): Legacy downloader
+1. **yt-dlp-exec** (Primary): Built-in yt-dlp binary
+2. **Cookies fallback**: Tries Chrome then Edge cookies when needed
 
 For optimal download performance, you can optionally install yt-dlp system-wide:
 

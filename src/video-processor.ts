@@ -44,8 +44,60 @@ export class VideoProcessor {
   private tempDir: string;
 
   constructor() {
-    this.tempDir = path.join(os.tmpdir(), 'electron-video-player');
+  this.tempDir = path.join(os.tmpdir(), 'kymera-media-player');
     this.ensureTempDir();
+  }
+
+  /**
+   * Convert arbitrary audio to a target format (default mp3)
+   */
+  async convertAudio(
+    inputPath: string,
+    outputPath: string,
+    options: { format?: string; audioCodec?: string; bitrate?: string } = {}
+  ): Promise<string> {
+    const format = options.format || 'mp3';
+    const audioCodec = options.audioCodec || 'libmp3lame';
+    const bitrate = options.bitrate || '192k';
+
+    return new Promise((resolve, reject) => {
+      let command = ffmpeg(inputPath)
+        .noVideo()
+        .audioCodec(audioCodec)
+        .audioBitrate(bitrate)
+        .format(format)
+        .output(outputPath)
+        .on('end', () => resolve(outputPath))
+        .on('error', (err: any) => reject(new Error(`Failed to convert audio: ${err.message}`)));
+
+      command.run();
+    });
+  }
+
+  /**
+   * Remux a video by copying video stream and transcoding only audio to a target codec (default AAC)
+   */
+  async remuxTranscodeAudio(
+    inputPath: string,
+    outputPath: string,
+    options: { audioCodec?: string; bitrate?: string } = {}
+  ): Promise<string> {
+    const audioCodec = options.audioCodec || 'aac';
+    const bitrate = options.bitrate || '192k';
+
+    return new Promise((resolve, reject) => {
+      ffmpeg(inputPath)
+        .outputOptions([
+          '-map 0',        // map all streams
+          '-c:v copy',     // copy video stream without re-encoding
+          `-c:a ${audioCodec}`,
+          `-b:a ${bitrate}`
+        ])
+        .output(outputPath)
+        .on('end', () => resolve(outputPath))
+        .on('error', (err: any) => reject(new Error(`Failed to remux/transcode audio: ${err.message}`)))
+        .run();
+    });
   }
 
   private ensureTempDir(): void {
@@ -95,6 +147,88 @@ export class VideoProcessor {
         }
       });
     });
+  }
+
+  /**
+   * Trim video to specified time range
+   */
+  async trimVideo(
+    inputPath: string,
+    outputPath: string,
+    startTime: string,
+    endTime: string,
+    extractAudioOnly: boolean = false
+  ): Promise<string> {
+    return new Promise((resolve, reject) => {
+      let command = ffmpeg(inputPath);
+
+      // Set start time
+      command = command.seekInput(startTime);
+
+      // Calculate duration from start to end
+      const startSeconds = this.timeToSeconds(startTime);
+      const endSeconds = this.timeToSeconds(endTime);
+      const duration = endSeconds - startSeconds;
+
+      if (duration <= 0) {
+        reject(new Error('End time must be after start time'));
+        return;
+      }
+
+      // Set duration
+      command = command.duration(duration);
+
+      if (extractAudioOnly) {
+        // Extract audio only
+        command = command
+          .audioCodec('aac')
+          .noVideo()
+          .format('mp3');
+      } else {
+        // Trim video with audio
+        command = command
+          .videoCodec('libx264')
+          .audioCodec('aac')
+          .format('mp4');
+      }
+
+      command
+        .output(outputPath)
+        .on('progress', (progress: any) => {
+          console.log(`Trim progress: ${progress.percent}%`);
+        })
+        .on('end', () => {
+          resolve(outputPath);
+        })
+        .on('error', (err: any) => {
+          reject(new Error(`Failed to trim video: ${err.message}`));
+        })
+        .run();
+    });
+  }
+
+  /**
+   * Convert time string (HH:MM:SS) to seconds
+   */
+  private timeToSeconds(timeString: string): number {
+    const parts = timeString.split(':').map(part => parseInt(part, 10));
+    if (parts.length !== 3) {
+      throw new Error('Invalid time format. Use HH:MM:SS');
+    }
+    
+    const [hours, minutes, seconds] = parts;
+    return hours * 3600 + minutes * 60 + seconds;
+  }
+
+  /**
+   * Convert seconds to time string (HH:MM:SS)
+   */
+  secondsToTimeString(seconds: number): string {
+    const hours = Math.floor(seconds / 3600);
+    const minutes = Math.floor((seconds % 3600) / 60);
+    const secs = Math.floor(seconds % 60);
+    
+    return `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
   }
 
   /**

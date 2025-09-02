@@ -87,6 +87,89 @@ class VideoPlayerApp {
       return await this.openVideoFile();
     });
 
+    // Handle path info
+    ipcMain.handle('get-path-info', async (_, filePath: string) => {
+      try {
+        const parsedPath = path.parse(filePath);
+        return {
+          dir: parsedPath.dir,
+          name: parsedPath.name,
+          ext: parsedPath.ext,
+          base: parsedPath.base
+        };
+      } catch (error) {
+        console.error('Error parsing path info:', error);
+        throw error;
+      }
+    });
+
+    // Ensure media is playable; convert unsupported audio or remux video audio as needed
+  ipcMain.handle('ensure-playable-media', async (_, filePath: string, options?: any) => {
+      try {
+        const ext = path.extname(filePath).toLowerCase();
+        const playableAudio = new Set(['.mp3', '.aac', '.m4a', '.opus', '.ogg', '.wav', '.flac']);
+        const unsupportedAudioNeedingConvert = new Set(['.wma', '.amr', '.aiff', '.aif', '.dsf', '.dff']);
+        const playableVideo = new Set(['.mp4', '.mkv', '.mov', '.webm', '.m4v', '.ogv', '.avi']);
+
+        // If it's a playable video or audio, return as-is
+        if (playableVideo.has(ext) || playableAudio.has(ext)) {
+          // Peek codecs to decide if remux is required
+          const metadata = await this.videoProcessor.getMetadata(filePath).catch(() => null);
+          if (metadata && metadata.streams.some(s => s.codecType === 'video')) {
+            // Video file: check audio codec
+            const audioStream = metadata.streams.find(s => s.codecType === 'audio');
+            const audioCodec = (audioStream?.codecName || '').toLowerCase();
+            const chromiumFriendly = new Set(['aac', 'mp3', 'opus', 'vorbis', 'flac', 'pcm_s16le', 'pcm_s24le']);
+
+            if (audioStream && !chromiumFriendly.has(audioCodec) && (options?.enableSmartRemux ?? true)) {
+              const parsed = path.parse(filePath);
+              const targetContainer = options?.remuxContainer || (ext === '.webm' ? '.webm' : '.mp4');
+              const outputPath = path.join(parsed.dir, `${parsed.name}_remux${targetContainer}`);
+              let remuxCodec = options?.remuxAudioCodec || 'aac';
+              const remuxBitrate = options?.remuxAudioBitrate || '192k';
+              // Ensure container/codec compatibility
+              if (targetContainer === '.webm' && remuxCodec === 'aac') {
+                remuxCodec = 'opus';
+              }
+              await this.videoProcessor.remuxTranscodeAudio(filePath, outputPath, { audioCodec: remuxCodec, bitrate: remuxBitrate });
+              return { playablePath: outputPath, converted: true, remuxed: true, action: 'remuxed', details: { audioCodec: remuxCodec, bitrate: remuxBitrate, container: targetContainer } };
+            }
+          }
+          return { playablePath: filePath, converted: false };
+        }
+
+        // If it's an audio we can convert, convert to mp3 next to source
+        if (unsupportedAudioNeedingConvert.has(ext) && (options?.enableSmartAudioConvert ?? true)) {
+          const parsed = path.parse(filePath);
+          const outExt = options?.audioOutExt || 'mp3';
+          const outBitrate = options?.audioOutBitrate || '192k';
+          const audioCodec = outExt === 'flac' ? 'flac' : 'libmp3lame';
+          const outputPath = path.join(parsed.dir, `${parsed.name}_converted.${outExt}`);
+          await this.videoProcessor.convertAudio(filePath, outputPath, { format: outExt, audioCodec, bitrate: outBitrate });
+          return { playablePath: outputPath, converted: true, action: 'converted', details: { format: outExt, bitrate: outBitrate } };
+        }
+
+  // Fallback: attempt to probe and if has audio stream, convert to mp3 (if enabled)
+        const metadata = await this.videoProcessor.getMetadata(filePath);
+        const hasAudio = metadata.streams.some(s => s.codecType === 'audio');
+        if (hasAudio && (options?.enableSmartAudioConvert ?? true)) {
+          const parsed = path.parse(filePath);
+          const outExt = options?.audioOutExt || 'mp3';
+          const outBitrate = options?.audioOutBitrate || '192k';
+          const audioCodec = outExt === 'flac' ? 'flac' : 'libmp3lame';
+          const outputPath = path.join(parsed.dir, `${parsed.name}_converted.${outExt}`);
+          await this.videoProcessor.convertAudio(filePath, outputPath, { format: outExt, audioCodec, bitrate: outBitrate });
+          return { playablePath: outputPath, converted: true, action: 'converted', details: { format: outExt, bitrate: outBitrate } };
+        }
+
+        // Otherwise return original path
+        return { playablePath: filePath, converted: false };
+      } catch (error) {
+        console.error('ensure-playable-media error:', error);
+        return { playablePath: filePath, converted: false, error: (error as Error).message };
+      }
+    });
+
     // Handle video metadata extraction
     ipcMain.handle('get-video-metadata', async (_, filePath: string) => {
       try {
@@ -134,6 +217,16 @@ class VideoPlayerApp {
         return await this.videoProcessor.convertVideo(inputPath, outputPath, options);
       } catch (error) {
         console.error('Error converting video:', error);
+        throw error;
+      }
+    });
+
+    // Handle video/audio trimming
+    ipcMain.handle('trim-video', async (_, inputPath: string, outputPath: string, startTime: string, endTime: string, extractAudioOnly: boolean) => {
+      try {
+        return await this.videoProcessor.trimVideo(inputPath, outputPath, startTime, endTime, extractAudioOnly);
+      } catch (error) {
+        console.error('Error trimming video:', error);
         throw error;
       }
     });

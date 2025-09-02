@@ -5,6 +5,8 @@ import { contextBridge, ipcRenderer } from 'electron';
 contextBridge.exposeInMainWorld('electronAPI', {
   // File operations
   openVideoDialog: () => ipcRenderer.invoke('open-video-dialog'),
+  getPathInfo: (filePath: string) => ipcRenderer.invoke('get-path-info', filePath),
+  ensurePlayableMedia: (filePath: string, options?: any) => ipcRenderer.invoke('ensure-playable-media', filePath, options),
   
   // Video processing
   getVideoMetadata: (filePath: string) => ipcRenderer.invoke('get-video-metadata', filePath),
@@ -12,6 +14,8 @@ contextBridge.exposeInMainWorld('electronAPI', {
     ipcRenderer.invoke('generate-thumbnail', filePath, timestamp),
   convertVideo: (inputPath: string, outputPath: string, options: any) => 
     ipcRenderer.invoke('convert-video', inputPath, outputPath, options),
+  trimVideo: (inputPath: string, outputPath: string, startTime: string, endTime: string, extractAudioOnly: boolean) => 
+    ipcRenderer.invoke('trim-video', inputPath, outputPath, startTime, endTime, extractAudioOnly),
   
   // Recording
   saveRecording: (arrayBuffer: ArrayBuffer, filename: string) => 
@@ -51,13 +55,20 @@ declare global {
   interface Window {
     electronAPI: {
       openVideoDialog: () => Promise<string | null>;
+  getPathInfo: (filePath: string) => Promise<{dir:string;name:string;ext:string;base:string}>;
+  ensurePlayableMedia: (filePath: string, options?: any) => Promise<any>;
       getVideoMetadata: (filePath: string) => Promise<any>;
       generateThumbnail: (filePath: string, timestamp: number) => Promise<string>;
       convertVideo: (inputPath: string, outputPath: string, options: any) => Promise<string>;
+  trimVideo: (inputPath: string, outputPath: string, startTime: string, endTime: string, extractAudioOnly: boolean) => Promise<any>;
       onVideoFileSelected: (callback: (filePath: string) => void) => void;
       onTogglePlayback: (callback: () => void) => void;
       onStopPlayback: (callback: () => void) => void;
       removeAllListeners: (channel: string) => void;
+  downloadYoutubeVideo: (videoId: string, title: string) => Promise<any>;
+  getYoutubeStreamUrl: (videoId: string) => Promise<string>;
+  searchYoutube: (query: string) => Promise<any[]>;
+  downloadInstagramContent: (url: string) => Promise<any>;
     };
   }
 }

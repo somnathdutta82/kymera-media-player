@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Electron Video Player</title>
+    <title>Kymera Media Player</title>
     <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -177,6 +177,18 @@
                             <path d="M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M12,4A8,8 0 0,1 20,12A8,8 0 0,1 12,20A8,8 0 0,1 4,12A8,8 0 0,1 12,4M9,9V15H15V9"/>
                         </svg>
                     </button>
+                    
+                    <button id="trimBtn" class="control-btn" disabled title="Trim Video/Audio">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M9.64,7.64C10.37,6.91 10.37,5.73 9.64,5C8.91,4.27 7.73,4.27 7,5C6.27,5.73 6.27,6.91 7,7.64C7.73,8.37 8.91,8.37 9.64,7.64M21.64,11.64L14.14,4.14C13.74,3.74 13.26,3.74 12.86,4.14L10.86,6.14L14.86,10.14L16.86,8.14C17.26,7.74 17.26,7.26 16.86,6.86L21.64,11.64M9.64,17C10.37,17.73 10.37,18.91 9.64,19.64C8.91,20.37 7.73,20.37 7,19.64C6.27,18.91 6.27,17.73 7,17C7.73,16.27 8.91,16.27 9.64,17M10.14,13.86L8.14,15.86C7.74,16.26 7.26,16.26 6.86,15.86L2.14,11.14C1.74,10.74 1.74,10.26 2.14,9.86L4.14,7.86L8.14,11.86L10.14,13.86Z"/>
+                        </svg>
+                    </button>
+                    
+                    <button id="equalizerBtn" class="control-btn" disabled title="Audio Equalizer">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M4,6V8H6V18H8V8H10V6H4M12,4V8H14V18H16V8H18V4H12M20,9V11H22V21H24V11H26V9H20Z"/>
+                        </svg>
+                    </button>
                 </div>
                 
                 <div class="volume-control">
@@ -230,6 +242,186 @@
                 </div>
                 <div id="instagramResults" class="search-results">
                     <div class="no-results">Paste an Instagram URL to download content</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Trim Modal -->
+    <div id="trimModal" class="modal" style="display: none;">
+        <div class="modal-content trim-modal">
+            <div class="modal-header">
+                <h2>Trim Video/Audio</h2>
+                <span class="close" id="closeTrimModal">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="trim-container">
+                    <div class="trim-preview">
+                        <div class="current-time-display">
+                            Current Time: <span id="trimCurrentTime">00:00</span> / <span id="trimTotalTime">00:00</span>
+                        </div>
+                    </div>
+                    
+                    <div class="trim-controls">
+                        <div class="trim-input-group">
+                            <label for="trimStartTime">Start Time (HH:MM:SS)</label>
+                            <input type="text" id="trimStartTime" placeholder="00:00:00" pattern="[0-9]{2}:[0-9]{2}:[0-9]{2}" />
+                            <button id="setStartTimeBtn" class="time-btn">Set Current</button>
+                        </div>
+                        
+                        <div class="trim-input-group">
+                            <label for="trimEndTime">End Time (HH:MM:SS)</label>
+                            <input type="text" id="trimEndTime" placeholder="00:00:00" pattern="[0-9]{2}:[0-9]{2}:[0-9]{2}" />
+                            <button id="setEndTimeBtn" class="time-btn">Set Current</button>
+                        </div>
+                    </div>
+                    
+                    <div class="trim-options">
+                        <div class="option-group">
+                            <label>
+                                <input type="radio" name="trimType" value="video" checked />
+                                Trim Video (with audio)
+                            </label>
+                        </div>
+                        <div class="option-group">
+                            <label>
+                                <input type="radio" name="trimType" value="audio" />
+                                Extract Audio Only
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="trim-actions">
+                        <button id="previewTrimBtn" class="action-btn secondary">Preview</button>
+                        <button id="executeTrimBtn" class="action-btn primary">Trim & Save</button>
+                        <button id="cancelTrimBtn" class="action-btn secondary">Cancel</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Equalizer Modal -->
+    <div id="equalizerModal" class="modal" style="display: none;">
+        <div class="modal-content equalizer-modal">
+            <div class="modal-header">
+                <h2>Audio Equalizer</h2>
+                <button id="closeEqualizerModal" class="close-btn">&times;</button>
+            </div>
+            <div class="equalizer-content">
+                <!-- Presets Section -->
+                <div class="equalizer-presets">
+                    <h3>Presets</h3>
+                    <div class="preset-buttons">
+                        <button class="preset-btn active" data-preset="flat">Flat</button>
+                        <button class="preset-btn" data-preset="rock">Rock</button>
+                        <button class="preset-btn" data-preset="pop">Pop</button>
+                        <button class="preset-btn" data-preset="jazz">Jazz</button>
+                        <button class="preset-btn" data-preset="classical">Classical</button>
+                        <button class="preset-btn" data-preset="bass-boost">Bass Boost</button>
+                        <button class="preset-btn" data-preset="vocal-boost">Vocal Boost</button>
+                        <button class="preset-btn" data-preset="electronic">Electronic</button>
+                    </div>
+                </div>
+
+                <!-- Master Controls -->
+                <div class="master-controls">
+                    <div class="control-group">
+                        <label for="masterGain">Master Gain</label>
+                        <input type="range" id="masterGain" min="-20" max="20" value="0" step="0.1" class="master-slider">
+                        <span class="value-display" id="masterGainValue">0 dB</span>
+                    </div>
+                </div>
+
+                <!-- Frequency Bands -->
+                <div class="equalizer-bands">
+                    <h3>Frequency Bands</h3>
+                    <div class="bands-container">
+                        <div class="band-control">
+                            <label>32 Hz</label>
+                            <input type="range" class="eq-slider" data-frequency="32" min="-15" max="15" value="0" step="0.1" orient="vertical">
+                            <span class="band-value">0 dB</span>
+                        </div>
+                        <div class="band-control">
+                            <label>63 Hz</label>
+                            <input type="range" class="eq-slider" data-frequency="63" min="-15" max="15" value="0" step="0.1" orient="vertical">
+                            <span class="band-value">0 dB</span>
+                        </div>
+                        <div class="band-control">
+                            <label>125 Hz</label>
+                            <input type="range" class="eq-slider" data-frequency="125" min="-15" max="15" value="0" step="0.1" orient="vertical">
+                            <span class="band-value">0 dB</span>
+                        </div>
+                        <div class="band-control">
+                            <label>250 Hz</label>
+                            <input type="range" class="eq-slider" data-frequency="250" min="-15" max="15" value="0" step="0.1" orient="vertical">
+                            <span class="band-value">0 dB</span>
+                        </div>
+                        <div class="band-control">
+                            <label>500 Hz</label>
+                            <input type="range" class="eq-slider" data-frequency="500" min="-15" max="15" value="0" step="0.1" orient="vertical">
+                            <span class="band-value">0 dB</span>
+                        </div>
+                        <div class="band-control">
+                            <label>1 kHz</label>
+                            <input type="range" class="eq-slider" data-frequency="1000" min="-15" max="15" value="0" step="0.1" orient="vertical">
+                            <span class="band-value">0 dB</span>
+                        </div>
+                        <div class="band-control">
+                            <label>2 kHz</label>
+                            <input type="range" class="eq-slider" data-frequency="2000" min="-15" max="15" value="0" step="0.1" orient="vertical">
+                            <span class="band-value">0 dB</span>
+                        </div>
+                        <div class="band-control">
+                            <label>4 kHz</label>
+                            <input type="range" class="eq-slider" data-frequency="4000" min="-15" max="15" value="0" step="0.1" orient="vertical">
+                            <span class="band-value">0 dB</span>
+                        </div>
+                        <div class="band-control">
+                            <label>8 kHz</label>
+                            <input type="range" class="eq-slider" data-frequency="8000" min="-15" max="15" value="0" step="0.1" orient="vertical">
+                            <span class="band-value">0 dB</span>
+                        </div>
+                        <div class="band-control">
+                            <label>16 kHz</label>
+                            <input type="range" class="eq-slider" data-frequency="16000" min="-15" max="15" value="0" step="0.1" orient="vertical">
+                            <span class="band-value">0 dB</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Additional Audio Effects -->
+                <div class="audio-effects">
+                    <h3>Audio Effects</h3>
+                    <div class="effects-grid">
+                        <div class="effect-control">
+                            <label for="bassBoost">Bass Boost</label>
+                            <input type="range" id="bassBoost" min="0" max="10" value="0" step="0.1" class="effect-slider">
+                            <span class="effect-value">0</span>
+                        </div>
+                        <div class="effect-control">
+                            <label for="trebleBoost">Treble Boost</label>
+                            <input type="range" id="trebleBoost" min="0" max="10" value="0" step="0.1" class="effect-slider">
+                            <span class="effect-value">0</span>
+                        </div>
+                        <div class="effect-control">
+                            <label for="compressor">Compressor</label>
+                            <input type="range" id="compressor" min="0" max="10" value="0" step="0.1" class="effect-slider">
+                            <span class="effect-value">0</span>
+                        </div>
+                        <div class="effect-control">
+                            <label for="reverb">Reverb</label>
+                            <input type="range" id="reverb" min="0" max="10" value="0" step="0.1" class="effect-slider">
+                            <span class="effect-value">0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="equalizer-actions">
+                    <button id="resetEqualizer" class="action-btn secondary">Reset All</button>
+                    <button id="saveEqualizerPreset" class="action-btn secondary">Save Preset</button>
+                    <button id="toggleEqualizer" class="action-btn primary">Enable Equalizer</button>
                 </div>
             </div>
         </div>
