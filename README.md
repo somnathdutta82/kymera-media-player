@@ -1,27 +1,60 @@
-# Electron Video Player
+# 🎬 Electron Video Player
 
-A modern, cross-platform video player built with Electron, TypeScript, and FFmpeg. Supports both x64 and ARM architectures for Windows, macOS, and Linux.
+A modern, feature-rich video player built with Electron and TypeScript, featuring YouTube search/download and Instagram content download capabilities.
 
-## Features
+![Electron](https://img.shields.io/badge/Electron-27.0.0-9FEAF9?style=for-the-badge&logo=electron&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-5.0-blue?style=for-the-badge&logo=typescript&logoColor=white)
+![Node.js](https://img.shields.io/badge/Node.js-18+-green?style=for-the-badge&logo=node.js&logoColor=white)
 
-- **Universal Compatibility**: Supports x64 and ARM architectures
-- **Multiple Video Formats**: MP4, AVI, MOV, MKV, WEBM, FLV, M4V, WMV, 3GP
-- **Modern Interface**: Clean, dark-themed UI with intuitive controls
-- **Keyboard Shortcuts**: Full keyboard support for efficient navigation
-- **Drag & Drop**: Simply drag video files into the player
-- **Video Information**: Display metadata including resolution, duration, format, and file size
-- **FFmpeg Integration**: Powered by FFmpeg for robust video processing
-- **No Cloud Dependencies**: Completely local, offline video player
+## ✨ Features
 
-## Technology Stack
+### 🎥 **Core Video Player**
+- **Multi-format Support**: MP4, AVI, MOV, MKV, WebM, FLV, M4V, WMV, 3GP
+- **Cross-platform**: Windows, macOS, Linux support (x64 and ARM)
+- **Drag & Drop**: Easy file loading with visual feedback
+- **Advanced Controls**: Play, pause, stop, seek, volume, fullscreen
+- **Video Information**: Metadata display (resolution, duration, format, file size)
+- **Keyboard Shortcuts**: Space (play/pause), F (fullscreen), M (mute), arrows (seek/volume)
 
-- **Electron**: Cross-platform desktop framework
-- **TypeScript**: Type-safe JavaScript
-- **FFmpeg**: Video processing and metadata extraction
-- **Node.js**: Runtime environment
-- **HTML/CSS/JavaScript**: Modern web technologies
+### 🎵 **Playlist Management**
+- **Dynamic Playlist**: Add/remove videos on the fly
+- **Auto-advance**: Seamless playback between videos
+- **Collapsible Panel**: Space-efficient design
+- **Drag & Drop Support**: Add multiple files simultaneously
 
-## Installation
+### 📹 **Recording Capabilities**
+- **Screen Recording**: Capture video content with MediaRecorder API
+- **WebM Output**: High-quality recordings
+- **Save Options**: Export to local storage
+
+### 🔍 **YouTube Integration**
+- **Search Functionality**: Find videos by keywords
+- **Direct Playback**: Stream without downloading
+- **Download Support**: Save videos locally in MP4 format
+- **Thumbnail Preview**: Visual search results
+- **Quality Selection**: Automatic best quality selection
+- **Multi-method Fallback**: Reliable download system
+
+### 📱 **Instagram Download**
+- **Content Types**: Posts, reels, stories, IGTV
+- **URL Support**: All Instagram URL formats (`/p/`, `/reel/`, `/stories/`, etc.)
+- **High Quality**: MP4 downloads without watermarks
+- **Browser Integration**: Cookie support for authenticated content
+- **Smart Error Handling**: Helpful troubleshooting tips
+- **4-tier Fallback**: yt-dlp-exec → yt-dlp-wrap → system yt-dlp → youtube-dl
+
+## 🚀 **Technology Stack**
+
+- **Framework**: Electron 27.0.0
+- **Language**: TypeScript 5.0
+- **Frontend**: HTML5, CSS3, Vanilla JavaScript
+- **Video Processing**: FFmpeg integration (ffmpeg-static)
+- **Downloads**: yt-dlp-exec, yt-dlp-wrap, youtube-dl
+- **Search**: youtube-sr for YouTube search
+- **Build System**: TypeScript compiler
+- **Architecture**: Supports x64 and ARM
+
+## 📦 **Installation**
 
 ### Prerequisites
 
