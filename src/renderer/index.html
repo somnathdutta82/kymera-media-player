@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Electron Video Player</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div id="app">
+        <!-- Main video area -->
+        <main class="main-content">
+            <div class="video-section">
+                <!-- Top Controls Section -->
+                <div class="top-controls-section">
+                    <div class="left-controls">
+                        <button id="youtubeSearchBtn" class="playlist-section-btn youtube-search-btn" title="Search YouTube">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M10,15L15.19,12L10,9V15M21.56,7.17C21.69,7.64 21.78,8.27 21.84,9.07C21.91,9.87 21.94,10.56 21.94,11.16L22,12C22,14.19 21.84,15.8 21.56,16.83C21.31,17.73 20.73,18.31 19.83,18.56C19.36,18.69 18.5,18.78 17.18,18.84C15.88,18.91 14.69,18.94 13.59,18.94L12,19C7.81,19 5.2,18.84 4.17,18.56C3.27,18.31 2.69,17.73 2.44,16.83C2.31,16.36 2.22,15.73 2.16,14.93C2.09,14.13 2.06,13.44 2.06,12.84L2,12C2,9.81 2.16,8.2 2.44,7.17C2.69,6.27 3.27,5.69 4.17,5.44C4.64,5.31 5.5,5.22 6.82,5.16C8.12,5.09 9.31,5.06 10.41,5.06L12,5C16.19,5 18.8,5.16 19.83,5.44C20.73,5.69 21.31,6.27 21.56,7.17Z"/>
+                            </svg>
+                            YouTube
+                        </button>
+                        
+                        <button id="instagramSearchBtn" class="playlist-section-btn instagram-search-btn" title="Search Instagram">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M7.8,2H16.2C19.4,2 22,4.6 22,7.8V16.2A5.8,5.8 0 0,1 16.2,22H7.8C4.6,22 2,19.4 2,16.2V7.8A5.8,5.8 0 0,1 7.8,2M7.6,4A3.6,3.6 0 0,0 4,7.6V16.4C4,18.39 5.61,20 7.6,20H16.4A3.6,3.6 0 0,0 20,16.4V7.6C20,5.61 18.39,4 16.4,4H7.6M17.25,5.5A1.25,1.25 0 0,1 18.5,6.75A1.25,1.25 0 0,1 17.25,8A1.25,1.25 0 0,1 16,6.75A1.25,1.25 0 0,1 17.25,5.5M12,7A5,5 0 0,1 17,12A5,5 0 0,1 12,17A5,5 0 0,1 7,12A5,5 0 0,1 12,7M12,9A3,3 0 0,0 9,12A3,3 0 0,0 12,15A3,3 0 0,0 15,12A3,3 0 0,0 12,9Z"/>
+                            </svg>
+                            Instagram
+                        </button>
+                    </div>
+                    
+                    <div class="right-controls">
+                        <button id="mainTogglePlaylistBtn" class="playlist-section-btn" title="Toggle Playlist">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M14,10H19V12H14V10M14,6H19V8H14V6M14,14H19V16H14V14M10,10H12V12H10V10M10,6H12V8H10V6M10,14H12V16H10V14M8,18A2,2 0 0,0 10,20H20A2,2 0 0,0 22,18V6A2,2 0 0,0 20,4H10A2,2 0 0,0 8,6V18M6,2A2,2 0 0,1 8,4V18A2,2 0 0,1 6,20H4V18H6V4H4V2H6Z"/>
+                            </svg>
+                            Playlist
+                        </button>
+                        
+                        <button id="settingsBtn" class="playlist-section-btn" title="Settings">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M12,15.5A3.5,3.5 0 0,1 8.5,12A3.5,3.5 0 0,1 12,8.5A3.5,3.5 0 0,1 15.5,12A3.5,3.5 0 0,1 12,15.5M19.43,12.97C19.47,12.65 19.5,12.33 19.5,12C19.5,11.67 19.47,11.34 19.43,11L21.54,9.37C21.73,9.22 21.78,8.95 21.66,8.73L19.66,5.27C19.54,5.05 19.27,4.96 19.05,5.05L16.56,6.05C16.04,5.66 15.5,5.32 14.87,5.07L14.5,2.42C14.46,2.18 14.25,2 14,2H10C9.75,2 9.54,2.18 9.5,2.42L9.13,5.07C8.5,5.32 7.96,5.66 7.44,6.05L4.95,5.05C4.73,4.96 4.46,5.05 4.34,5.27L2.34,8.73C2.22,8.95 2.27,9.22 2.46,9.37L4.57,11C4.53,11.34 4.5,11.67 4.5,12C4.5,12.33 4.53,12.65 4.57,12.97L2.46,14.63C2.27,14.78 2.22,15.05 2.34,15.27L4.34,18.73C4.46,18.95 4.73,19.03 4.95,18.95L7.44,17.94C7.96,18.34 8.5,18.68 9.13,18.93L9.5,21.58C9.54,21.82 9.75,22 10,22H14C14.25,22 14.46,21.82 14.5,21.58L14.87,18.93C15.5,18.68 16.04,18.34 16.56,17.94L19.05,18.95C19.27,19.03 19.54,18.95 19.66,18.73L21.66,15.27C21.78,15.05 21.73,14.78 21.54,14.63L19.43,12.97Z"/>
+                            </svg>
+                            Settings
+                        </button>
+                    </div>
+                </div>
+                
+                <div id="videoContainer" class="video-container">
+                    <div id="dropZone" class="drop-zone">
+                        <div class="drop-message">
+                            <svg width="64" height="64" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M14,2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V8L14,2M18,20H6V4H13V9H18V20Z"/>
+                            </svg>
+                            <h2>Drop a video file here or click "Open Video"</h2>
+                            <p>Supported formats: MP4, AVI, MOV, MKV, WEBM, FLV, M4V, WMV, 3GP</p>
+                        </div>
+                    </div>
+                    
+                    <video id="videoPlayer" controls style="display: none;">
+                        Your browser does not support the video tag.
+                    </video>
+                    
+                    <div id="videoInfo" class="video-info" style="display: none;">
+                        <div class="info-item">
+                            <span class="label">Duration:</span>
+                            <span id="videoDuration">--:--</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="label">Resolution:</span>
+                            <span id="videoResolution">--</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="label">Format:</span>
+                            <span id="videoFormat">--</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="label">Size:</span>
+                            <span id="videoSize">--</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Playlist Panel -->
+            <div id="playlistPanel" class="playlist-panel">
+                <div class="playlist-header">
+                    <h3>Playlist</h3>
+                    <button id="togglePlaylistBtn" class="toggle-btn" title="Collapse Playlist">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M15.41,16.58L10.83,12L15.41,7.41L14,6L8,12L14,18L15.41,16.58Z"/>
+                        </svg>
+                    </button>
+                </div>
+                
+                <div class="playlist-content">
+                    <div id="playlistDropZone" class="playlist-drop-zone">
+                        <div class="playlist-drop-message">
+                            <svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M14,10H19V12H14V10M14,6H19V8H14V6M14,14H19V16H14V14M10,10H12V12H10V10M10,6H12V8H10V6M10,14H12V16H10V14M8,18A2,2 0 0,0 10,20H20A2,2 0 0,0 22,18V6A2,2 0 0,0 20,4H10A2,2 0 0,0 8,6V18M6,2A2,2 0 0,1 8,4V18A2,2 0 0,1 6,20H4V18H6V4H4V2H6Z"/>
+                            </svg>
+                            <p>Drop videos here to add to playlist</p>
+                        </div>
+                    </div>
+                    
+                    <div id="playlistItems" class="playlist-items">
+                        <!-- Playlist items will be added here dynamically -->
+                    </div>
+                    
+                    <div class="playlist-controls">
+                        <button id="clearPlaylistBtn" class="playlist-btn">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M19,4H15.5L14.5,3H9.5L8.5,4H5V6H19M6,19A2,2 0 0,0 8,21H16A2,2 0 0,0 18,19V7H6V19Z"/>
+                            </svg>
+                            Clear All
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Progress bar -->
+        <div class="progress-container">
+            <div class="time-display">
+                <span id="currentTime">00:00</span>
+            </div>
+            <div class="progress-bar">
+                <input type="range" id="progressSlider" min="0" max="100" value="0" class="progress-slider">
+            </div>
+            <div class="time-display">
+                <span id="totalTime">00:00</span>
+            </div>
+        </div>
+
+        <!-- Navigation Controls -->
+        <header class="header">
+            <div class="controls">
+                <div class="playback-controls">
+                    <button id="prevBtn" class="control-btn" disabled>
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M6,18V6H8V18H6M9.5,12L18,6V18L9.5,12Z"/>
+                        </svg>
+                    </button>
+                    
+                    <button id="playPauseBtn" class="control-btn" disabled>
+                        <svg id="playIcon" width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M8,5.14V19.14L19,12.14L8,5.14Z"/>
+                        </svg>
+                        <svg id="pauseIcon" width="24" height="24" viewBox="0 0 24 24" fill="currentColor" style="display: none;">
+                            <path d="M14,19H18V5H14M6,19H10V5H6V19Z"/>
+                        </svg>
+                    </button>
+                    
+                    <button id="stopBtn" class="control-btn" disabled>
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M18,18H6V6H18V18Z"/>
+                        </svg>
+                    </button>
+                    
+                    <button id="nextBtn" class="control-btn" disabled>
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M16,18H18V6H16V18M6,18L14.5,12L6,6V18Z"/>
+                        </svg>
+                    </button>
+                    
+                    <button id="fullscreenBtn" class="control-btn" disabled>
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M5,5H10V7H7V10H5V5M14,5H19V10H17V7H14V5M17,14H19V19H14V17H17V14M10,17V19H5V14H7V17H10Z"/>
+                        </svg>
+                    </button>
+                    
+                    <button id="recordBtn" class="control-btn" disabled title="Record Video">
+                        <svg id="recordIcon" width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M12,4A8,8 0 0,1 20,12A8,8 0 0,1 12,20A8,8 0 0,1 4,12A8,8 0 0,1 12,4Z"/>
+                        </svg>
+                        <svg id="recordingIcon" width="24" height="24" viewBox="0 0 24 24" fill="currentColor" style="display: none;">
+                            <path d="M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M12,4A8,8 0 0,1 20,12A8,8 0 0,1 12,20A8,8 0 0,1 4,12A8,8 0 0,1 12,4M9,9V15H15V9"/>
+                        </svg>
+                    </button>
+                </div>
+                
+                <div class="volume-control">
+                    <button id="muteBtn" class="control-btn">
+                        <svg id="volumeIcon" width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M14,3.23V5.29C16.89,6.15 19,8.83 19,12C19,15.17 16.89,17.85 14,18.71V20.77C18.01,19.86 21,16.28 21,12C21,7.72 18.01,4.14 14,3.23M16.5,12C16.5,10.23 15.5,8.71 14,7.97V16C15.5,15.29 16.5,13.76 16.5,12M3,9V15H7L12,20V4L7,9H3Z"/>
+                        </svg>
+                    </button>
+                    <input type="range" id="volumeSlider" min="0" max="100" value="100" class="volume-slider">
+                </div>
+            </div>
+        </header>
+
+        <!-- Status bar -->
+        <footer class="status-bar">
+            <div id="statusText">Ready</div>
+            <div id="loadingSpinner" class="spinner" style="display: none;"></div>
+        </footer>
+    </div>
+
+    <!-- YouTube Search Modal -->
+    <div id="youtubeModal" class="modal" style="display: none;">
+        <div class="modal-content youtube-modal">
+            <div class="modal-header">
+                <h2>Search YouTube Videos</h2>
+                <span class="close" id="closeYoutubeModal">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="search-container">
+                    <input type="text" id="youtubeSearchInput" placeholder="Enter search keywords..." />
+                    <button id="searchButton" class="search-btn">Search</button>
+                </div>
+                <div id="searchResults" class="search-results">
+                    <div class="no-results">Enter keywords to search for YouTube videos</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Instagram Search Modal -->
+    <div id="instagramModal" class="modal" style="display: none;">
+        <div class="modal-content instagram-modal">
+            <div class="modal-header">
+                <h2>Instagram Content</h2>
+                <span class="close" id="closeInstagramModal">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="search-container">
+                    <input type="text" id="instagramUrlInput" placeholder="Paste Instagram URL..." />
+                    <button id="instagramDownloadButton" class="search-btn">Download</button>
+                </div>
+                <div id="instagramResults" class="search-results">
+                    <div class="no-results">Paste an Instagram URL to download content</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="renderer.js"></script>
+</body>
+</html>
