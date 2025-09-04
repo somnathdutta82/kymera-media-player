@@ -1,10 +1,11 @@
 # 🎬 Kymera Media Player
 
-Kymera Media Player is a modern, feature-rich video player built with Electron and TypeScript, featuring YouTube search/download and Instagram content download capabilities.
+A modern, feature-rich video player built with Electron and TypeScript, featuring YouTube search/download, Instagram content download, and advanced video processing capabilities.
 
 ![Electron](https://img.shields.io/badge/Electron-27.0.0-9FEAF9?style=for-the-badge&logo=electron&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.0-blue?style=for-the-badge&logo=typescript&logoColor=white)
 ![Node.js](https://img.shields.io/badge/Node.js-18+-green?style=for-the-badge&logo=node.js&logoColor=white)
+![License](https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge)
 
 ## ✨ Features
 
@@ -12,36 +13,41 @@ Kymera Media Player is a modern, feature-rich video player built with Electron a
 - **Multi-format Support**: MP4, AVI, MOV, MKV, WebM, FLV, M4V, WMV, 3GP
 - **Cross-platform**: Windows, macOS, Linux support (x64 and ARM)
 - **Drag & Drop**: Easy file loading with visual feedback
-- **Advanced Controls**: Play, pause, stop, seek, volume, fullscreen
+- **Advanced Controls**: Custom player controls with no native browser interference
+- **Vertical Video Support**: Perfect aspect ratio handling for portrait videos
 - **Video Information**: Metadata display (resolution, duration, format, file size)
 - **Keyboard Shortcuts**: Space (play/pause), F (fullscreen), M (mute), arrows (seek/volume)
+- **Floating Fullscreen Controls**: Easy exit from fullscreen mode
 
 ### 🎵 **Playlist Management**
 - **Dynamic Playlist**: Add/remove videos on the fly
 - **Auto-advance**: Seamless playback between videos
 - **Collapsible Panel**: Space-efficient design
 - **Drag & Drop Support**: Add multiple files simultaneously
+- **Navigation Controls**: Previous/Next with keyboard support
 
-### 📹 **Recording Capabilities**
+### 📹 **Recording & Processing**
 - **Screen Recording**: Capture video content with MediaRecorder API
+- **Video Trimming**: Precise start/end time editing with FFmpeg
 - **WebM Output**: High-quality recordings
 - **Save Options**: Export to local storage
 
 ### 🔍 **YouTube Integration**
-- **Search Functionality**: Find videos by keywords
+- **Enhanced Search**: Multi-keyword support with smart query processing
 - **Direct Playback**: Stream without downloading
-- **Download Support**: Save videos locally in MP4 format
+- **Download Support**: Save videos locally in MP4 format with progress tracking
 - **Thumbnail Preview**: Visual search results
 - **Quality Selection**: Automatic best quality selection
-- **Multi-method Fallback**: Reliable download system
+- **Robust Error Handling**: Multiple fallback methods for reliable downloads
+- **Complete Control Hiding**: No YouTube interface overlap with custom controls
 
 ### 📱 **Instagram Download**
 - **Content Types**: Posts, reels, stories, IGTV
 - **URL Support**: All Instagram URL formats (`/p/`, `/reel/`, `/stories/`, etc.)
 - **High Quality**: MP4 downloads without watermarks
-- **Browser Integration**: Cookie support for authenticated content
-- **Smart Error Handling**: Helpful troubleshooting tips
-- **Reliable Downloads**: Bundled yt-dlp-exec with smart cookie fallback (Chrome/Edge)
+- **Browser Integration**: Chrome/Edge cookie support for authenticated content
+- **Smart Error Handling**: Helpful troubleshooting tips for private accounts
+- **Professional Grade**: Similar to fastvideosave.net functionality
 
 ## 🚀 **Technology Stack**
 
