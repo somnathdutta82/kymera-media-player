@@ -27,7 +27,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
   // YouTube functionality
   searchYoutube: (query: string) => ipcRenderer.invoke('search-youtube', query),
   getYoutubeStreamUrl: (videoId: string) => ipcRenderer.invoke('get-youtube-stream-url', videoId),
-  getYoutubeVideoInfo: (videoIdOrUrl: string) => ipcRenderer.invoke('get-youtube-video-info', videoIdOrUrl),
+  getYoutubeVideoInfo: (videoId: string) => ipcRenderer.invoke('get-youtube-video-info', videoId),
   downloadYoutubeVideo: (videoId: string, title: string) => 
     ipcRenderer.invoke('download-youtube-video', videoId, title),
 
@@ -46,6 +46,16 @@ contextBridge.exposeInMainWorld('electronAPI', {
   
   onTogglePlayback: (callback: () => void) => {
     ipcRenderer.on('toggle-playback', callback);
+  },
+  
+  // YouTube download progress listener
+  onYoutubeDownloadProgress: (callback: (data: { videoId: string; progress: any }) => void) => {
+    ipcRenderer.on('youtube-download-progress', (_, data) => callback(data));
+  },
+  
+  // Remove progress listener
+  removeYoutubeDownloadProgressListener: () => {
+    ipcRenderer.removeAllListeners('youtube-download-progress');
   },
   
   onStopPlayback: (callback: () => void) => {
@@ -74,10 +84,12 @@ declare global {
       onVideoFileSelected: (callback: (filePath: string) => void) => void;
       onTogglePlayback: (callback: () => void) => void;
       onStopPlayback: (callback: () => void) => void;
+      onYoutubeDownloadProgress: (callback: (data: { videoId: string; progress: any }) => void) => void;
+      removeYoutubeDownloadProgressListener: () => void;
       removeAllListeners: (channel: string) => void;
   downloadYoutubeVideo: (videoId: string, title: string) => Promise<any>;
   getYoutubeStreamUrl: (videoId: string) => Promise<string>;
-  getYoutubeVideoInfo: (videoIdOrUrl: string) => Promise<{ success: boolean; video?: any; error?: string }>;
+  getYoutubeVideoInfo: (videoId: string) => Promise<any>;
   searchYoutube: (query: string) => Promise<any[]>;
   downloadInstagramContent: (url: string) => Promise<any>;
   openSystemSettings: (which: 'bluetooth' | 'sound') => Promise<boolean>;

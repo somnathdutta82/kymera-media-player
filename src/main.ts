@@ -334,9 +334,12 @@ class VideoPlayerApp {
       }
     });
 
-    ipcMain.handle('download-youtube-video', async (_, videoId: string, title: string) => {
+    ipcMain.handle('download-youtube-video', async (event, videoId: string, title: string) => {
       try {
-        return await this.youtubeService.downloadVideo(videoId, title);
+        return await this.youtubeService.downloadVideo(videoId, title, (progress) => {
+          // Send progress updates to the renderer process
+          event.sender.send('youtube-download-progress', { videoId, progress });
+        });
       } catch (error) {
         console.error('Error downloading YouTube video:', error);
         throw error;

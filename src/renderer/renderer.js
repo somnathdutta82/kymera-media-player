@@ -20,6 +20,7 @@ class VideoPlayerController {
             this.prevBtn = document.getElementById('prevBtn');
             this.nextBtn = document.getElementById('nextBtn');
             this.fullscreenBtn = document.getElementById('fullscreenBtn');
+            this.floatingCloseBtn = document.getElementById('floatingCloseBtn');
             this.recordBtn = document.getElementById('recordBtn');
             this.trimBtn = document.getElementById('trimBtn');
             this.muteBtn = document.getElementById('muteBtn');
@@ -69,12 +70,13 @@ class VideoPlayerController {
         this.closeTrimModal = document.getElementById('closeTrimModal');
         this.trimStartTime = document.getElementById('trimStartTime');
         this.trimEndTime = document.getElementById('trimEndTime');
-        this.setCurrentStartBtn = document.getElementById('setCurrentStartBtn');
-        this.setCurrentEndBtn = document.getElementById('setCurrentEndBtn');
-        this.trimVideoRadio = document.getElementById('trimVideo');
-        this.trimAudioRadio = document.getElementById('trimAudio');
+        this.setCurrentStartBtn = document.getElementById('setStartTimeBtn');
+        this.setCurrentEndBtn = document.getElementById('setEndTimeBtn');
+        this.trimVideoRadio = document.querySelector('input[name="trimType"][value="video"]');
+        this.trimAudioRadio = document.querySelector('input[name="trimType"][value="audio"]');
         this.previewTrimBtn = document.getElementById('previewTrimBtn');
         this.executeTrimBtn = document.getElementById('executeTrimBtn');
+        this.cancelTrimBtn = document.getElementById('cancelTrimBtn');
         
         // Equalizer elements
         this.equalizerBtn = document.getElementById('equalizerBtn');
@@ -307,6 +309,7 @@ class VideoPlayerController {
         if (this.prevBtn) this.prevBtn.addEventListener('click', () => this.playPrevious());
         if (this.nextBtn) this.nextBtn.addEventListener('click', () => this.playNext());
         if (this.fullscreenBtn) this.fullscreenBtn.addEventListener('click', () => this.toggleFullscreen());
+        if (this.floatingCloseBtn) this.floatingCloseBtn.addEventListener('click', () => this.exitFullscreen());
         if (this.recordBtn) this.recordBtn.addEventListener('click', () => this.toggleRecording());
         if (this.trimBtn) this.trimBtn.addEventListener('click', () => this.openTrimModal());
         if (this.bluetoothBtn) this.bluetoothBtn.addEventListener('click', () => this.toggleBluetooth());
@@ -368,6 +371,13 @@ class VideoPlayerController {
             this.videoPlayer.addEventListener('play', () => this.onPlay());
             this.videoPlayer.addEventListener('pause', () => this.onPause());
             this.videoPlayer.addEventListener('error', (e) => this.onVideoError(e));
+            
+            // Disable native HTML5 video controls completely
+            this.videoPlayer.controls = false;
+            this.videoPlayer.removeAttribute('controls');
+            
+            // Add CSS class to ensure controls stay hidden
+            this.videoPlayer.classList.add('no-native-controls');
         }
         
         // Drag and drop with null checks
@@ -408,12 +418,13 @@ class VideoPlayerController {
                 if (e.key === 'Enter') this.searchYoutube();
             });
             
-            // Support multiple keywords with Enter or comma separation
+            // Support multiple keywords - removed auto-comma replacement to allow commas in search
+            // Users can now search for terms like "rock, pop, indie music"
             this.youtubeSearchInput.addEventListener('input', (e) => {
+                // Just normalize excessive spaces but preserve commas and other punctuation
                 const value = e.target.value;
-                // Auto-replace commas with spaces for multiple keyword support
-                if (value.includes(',') && !this.isYouTubeURL(value)) {
-                    e.target.value = value.replace(/,/g, ' ').replace(/\s+/g, ' ');
+                if (value.includes('  ')) { // Only clean up multiple spaces
+                    e.target.value = value.replace(/\s+/g, ' ');
                 }
             });
         }
@@ -443,6 +454,7 @@ class VideoPlayerController {
         if (this.setCurrentEndBtn) this.setCurrentEndBtn.addEventListener('click', () => this.setCurrentTimeAsEnd());
         if (this.previewTrimBtn) this.previewTrimBtn.addEventListener('click', () => this.previewTrim());
         if (this.executeTrimBtn) this.executeTrimBtn.addEventListener('click', () => this.executeTrim());
+        if (this.cancelTrimBtn) this.cancelTrimBtn.addEventListener('click', () => this.closeTrimModalDialog());
         
         // Equalizer modal event listeners (all EQ controls will be set up when modal opens)
         
@@ -1354,25 +1366,75 @@ class VideoPlayerController {
         const query = this.youtubeSearchInput.value.trim();
         if (!query) {
             this.setStatus('Please enter search keywords or YouTube URL');
+            this.searchResults.innerHTML = '<div class="no-results">💡 Try searching with multiple keywords like "music video artist" for better results</div>';
+            return;
+        }
+
+        // Validate minimum query length for better results
+        if (query.length < 2) {
+            this.setStatus('Please enter at least 2 characters');
+            this.searchResults.innerHTML = '<div class="no-results">Search query too short</div>';
             return;
         }
 
         this.searchButton.disabled = true;
         this.searchButton.textContent = 'Searching...';
-        this.searchResults.innerHTML = '<div class="loading-spinner"><div class="spinner"></div>Processing...</div>';
+        
+        // Show helpful loading message based on query type
+        const isMultipleKeywords = query.split(' ').length > 1;
+        const loadingMessage = isMultipleKeywords 
+            ? `<div class="loading-spinner"><div class="spinner"></div>Searching for: "${query}"...</div>`
+            : '<div class="loading-spinner"><div class="spinner"></div>Processing...</div>';
+        this.searchResults.innerHTML = loadingMessage;
 
         try {
             // Check if input is a YouTube URL
             if (this.isYouTubeURL(query)) {
+                console.log('Detected YouTube URL, processing directly');
                 await this.handleYouTubeURL(query);
             } else {
-                // Handle as search keywords (support multiple keywords)
+                // Handle as search keywords (enhanced support for multiple keywords)
+                console.log(`Searching YouTube with keywords: "${query}"`);
+                this.setStatus(`Searching for: ${query}`);
+                
                 const searchResults = await window.electronAPI.searchYoutube(query);
-                this.displaySearchResults(searchResults);
+                
+                if (searchResults && searchResults.length > 0) {
+                    console.log(`Found ${searchResults.length} results for "${query}"`);
+                    this.displaySearchResults(searchResults);
+                    this.setStatus(`Found ${searchResults.length} videos for "${query}"`);
+                } else {
+                    console.log(`No results found for "${query}"`);
+                    this.searchResults.innerHTML = `
+                        <div class="no-results">
+                            No videos found for "${query}"<br>
+                            <small>💡 Try different keywords or check spelling</small>
+                        </div>`;
+                    this.setStatus('No videos found - try different keywords');
+                }
             }
         } catch (error) {
             console.error('YouTube search/URL error:', error);
-            this.searchResults.innerHTML = '<div class="no-results">Search failed. Please try again.</div>';
+            
+            // Enhanced error handling with helpful tips
+            let errorMessage = 'Search failed. Please try again.';
+            const errorStr = error.message || error.toString();
+            
+            if (errorStr.includes('network') || errorStr.includes('connection')) {
+                errorMessage = 'Network error - check your internet connection';
+            } else if (errorStr.includes('timeout')) {
+                errorMessage = 'Search timed out - please try again';
+            } else if (errorStr.includes('rate limit')) {
+                errorMessage = 'Too many requests - please wait a moment';
+            } else if (errorStr.includes('blocked')) {
+                errorMessage = 'Search temporarily blocked - try again later';
+            }
+            
+            this.searchResults.innerHTML = `
+                <div class="no-results">
+                    ${errorMessage}<br>
+                    <small>💡 Multiple keywords like "artist song name" often work better</small>
+                </div>`;
             this.setStatus('YouTube search failed');
         } finally {
             this.searchButton.disabled = false;
@@ -1483,22 +1545,148 @@ class VideoPlayerController {
             
             console.log('Attempting to play YouTube video:', videoId);
             
-            // Get streamable URL from backend
+            // First try to get streamable URL from backend
             const streamUrl = await window.electronAPI.getYoutubeStreamUrl(videoId);
             
             if (streamUrl) {
+                // Direct stream URL found - use native video player
+                console.log('Using direct stream URL for playback');
                 await this.loadVideo(streamUrl);
                 this.setStatus('YouTube video loaded successfully');
             } else {
-                // Fallback: Try to use YouTube embed player
-                this.setStatus('Trying alternative playback method...');
-                await this.loadYouTubeEmbed(videoId);
+                // No direct stream URL available - provide user options
+                console.log('No direct stream URL available');
+                this.setStatus('Direct streaming not available for this video');
+                
+                // Show user-friendly options modal
+                const choice = await this.showYouTubeOptionsModal(videoId, videoUrl);
+                
+                if (choice === 'download') {
+                    this.downloadYoutubeVideo(videoId, 'YouTube Video');
+                } else if (choice === 'external') {
+                    window.open(videoUrl, '_blank');
+                } else {
+                    // User cancelled or chose to try embed anyway
+                    await this.loadYouTubeEmbed(videoId);
+                }
             }
         } catch (error) {
             console.error('Error playing YouTube video:', error);
             this.setStatus(`Failed to play YouTube video: ${error.message}`);
-            alert(`Could not play video: ${error.message}\n\nThis video might be age-restricted, private, or require sign-in.\n\nTry a different video or check if it's available on YouTube.`);
+            
+            // Enhanced error messaging with helpful tips
+            let userMessage = `Could not play video: ${error.message}`;
+            let tips = [];
+            
+            const errorLower = error.message.toLowerCase();
+            
+            if (errorLower.includes('unavailable') || errorLower.includes('not found')) {
+                tips.push('• Video may be private, deleted, or region-restricted');
+                tips.push('• Try searching for a different video');
+            } else if (errorLower.includes('age-restricted') || errorLower.includes('sign in')) {
+                tips.push('• Video is age-restricted and requires sign-in');
+                tips.push('• Try downloading the video instead');
+            } else if (errorLower.includes('embed') || errorLower.includes('blocked')) {
+                tips.push('• Video owner has disabled embedding');
+                tips.push('• Try downloading the video or watch on YouTube directly');
+            } else if (errorLower.includes('network') || errorLower.includes('timeout')) {
+                tips.push('• Check your internet connection');
+                tips.push('• Try again in a few moments');
+            } else {
+                tips.push('• Try downloading the video instead of streaming');
+                tips.push('• Some videos may require viewing on YouTube directly');
+            }
+            
+            if (tips.length > 0) {
+                userMessage += '\n\nTroubleshooting:\n' + tips.join('\n');
+            }
+            
+            this.showNotification(userMessage, 'error');
         }
+    }
+
+    async showYouTubeOptionsModal(videoId, videoUrl) {
+        return new Promise((resolve) => {
+            // Create and show options modal
+            const modal = document.createElement('div');
+            modal.className = 'modal youtube-options-modal';
+            modal.style.cssText = `
+                position: fixed;
+                top: 0;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                background: rgba(0,0,0,0.8);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                z-index: 10000;
+            `;
+            
+            modal.innerHTML = `
+                <div class="modal-content" style="background: #2a2a2a; padding: 30px; border-radius: 12px; max-width: 500px; text-align: center;">
+                    <h3 style="color: #fff; margin-bottom: 20px;">Video Playback Options</h3>
+                    <p style="color: #ccc; margin-bottom: 30px;">This video cannot be streamed directly. Choose an option:</p>
+                    <div style="display: flex; gap: 15px; justify-content: center; flex-wrap: wrap;">
+                        <button id="download-option" class="btn btn-primary" style="padding: 12px 24px; background: #007bff; color: white; border: none; border-radius: 8px; cursor: pointer;">
+                            📥 Download Video
+                        </button>
+                        <button id="external-option" class="btn btn-secondary" style="padding: 12px 24px; background: #6c757d; color: white; border: none; border-radius: 8px; cursor: pointer;">
+                            🌐 Open in Browser
+                        </button>
+                        <button id="embed-option" class="btn btn-warning" style="padding: 12px 24px; background: #ffc107; color: #000; border: none; border-radius: 8px; cursor: pointer;">
+                            📺 Try Embed (May Fail)
+                        </button>
+                        <button id="cancel-option" class="btn btn-outline" style="padding: 12px 24px; background: transparent; color: #ccc; border: 1px solid #ccc; border-radius: 8px; cursor: pointer;">
+                            ✖️ Cancel
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            document.body.appendChild(modal);
+            
+            // Add event listeners
+            modal.querySelector('#download-option').onclick = () => {
+                document.body.removeChild(modal);
+                resolve('download');
+            };
+            
+            modal.querySelector('#external-option').onclick = () => {
+                document.body.removeChild(modal);
+                resolve('external');
+            };
+            
+            modal.querySelector('#embed-option').onclick = () => {
+                document.body.removeChild(modal);
+                resolve('embed');
+            };
+            
+            modal.querySelector('#cancel-option').onclick = () => {
+                document.body.removeChild(modal);
+                resolve('cancel');
+            };
+            
+            // Close on backdrop click
+            modal.onclick = (e) => {
+                if (e.target === modal) {
+                    document.body.removeChild(modal);
+                    resolve('cancel');
+                }
+            };
+            
+            // Close on escape
+            const escapeHandler = (e) => {
+                if (e.key === 'Escape') {
+                    document.removeEventListener('keydown', escapeHandler);
+                    if (document.body.contains(modal)) {
+                        document.body.removeChild(modal);
+                        resolve('cancel');
+                    }
+                }
+            };
+            document.addEventListener('keydown', escapeHandler);
+        });
     }
 
     showVideoPlayer() {
@@ -1574,8 +1762,16 @@ class VideoPlayerController {
     this.currentYouTubeBottomMask = null;
     this.currentYouTubeTopMask = null;
         
-        // Show the original video element
+        // Show the original video element but keep controls disabled
         this.video.style.display = 'block';
+        // Keep controls disabled - we use custom controls only
+        this.video.controls = false; 
+        this.video.removeAttribute('controls'); // Ensure no controls attribute
+        
+        // Remove YouTube active class from container
+        if (videoContainer) {
+            videoContainer.classList.remove('youtube-active');
+        }
     }
 
     initializeYouTubeAPI() {
@@ -1713,6 +1909,12 @@ class VideoPlayerController {
             iframe.allow = 'autoplay; encrypted-media';
             iframe.id = 'youtube-player';
             
+            // Add error handling for iframe loading
+            iframe.onerror = () => {
+                console.error('YouTube iframe failed to load');
+                throw new Error('YouTube embed failed to load - video may be restricted');
+            };
+            
             // Add CSS to completely hide YouTube controls
             iframe.style.cssText += `
                 pointer-events: none !important;
@@ -1722,8 +1924,14 @@ class VideoPlayerController {
                 user-select: none !important;
             `;
             
-            // Hide original video and add iframe
+            // Hide original video and its controls completely
             this.video.style.display = 'none';
+            this.video.controls = false; // Disable HTML5 video controls
+            this.video.removeAttribute('controls'); // Remove controls attribute
+            
+            // Add YouTube active class to container for additional control hiding
+            videoContainer.classList.add('youtube-active');
+            
             videoContainer.appendChild(iframe);
             
             // Create an invisible overlay to completely block YouTube controls
@@ -1816,10 +2024,27 @@ class VideoPlayerController {
         try {
             this.setStatus('Initializing download...');
             
+            // Create and show progress modal
+            const progressModal = this.createProgressModal(title);
+            document.body.appendChild(progressModal);
+            
+            // Set up progress listener
+            window.electronAPI.onYoutubeDownloadProgress((data) => {
+                if (data.videoId === videoId) {
+                    this.updateProgressModal(progressModal, data.progress);
+                }
+            });
+            
             // Show initial download notification
             this.showNotification(`Starting download: ${title}`, 'info');
             
             const result = await window.electronAPI.downloadYoutubeVideo(videoId, title);
+            
+            // Clean up progress listener
+            window.electronAPI.removeYoutubeDownloadProgressListener();
+            
+            // Close progress modal
+            document.body.removeChild(progressModal);
             
             if (result.success) {
                 this.setStatus(`Downloaded: ${result.filename}`);
@@ -1846,6 +2071,15 @@ class VideoPlayerController {
             console.error('Error downloading YouTube video:', error);
             this.setStatus('Download failed: ' + error.message);
             
+            // Clean up progress listener on error
+            window.electronAPI.removeYoutubeDownloadProgressListener();
+            
+            // Remove progress modal if it exists
+            const existingModal = document.querySelector('.download-progress-modal');
+            if (existingModal) {
+                document.body.removeChild(existingModal);
+            }
+            
             let errorMessage = `Download error: ${error.message}`;
             if (error.message.includes('network') || error.message.includes('timeout')) {
                 errorMessage += '\n\nTip: Check your internet connection and try again.';
@@ -1855,6 +2089,71 @@ class VideoPlayerController {
             
             this.showNotification(errorMessage, 'error');
         }
+    }
+
+    createProgressModal(title) {
+        const modal = document.createElement('div');
+        modal.className = 'modal download-progress-modal';
+        modal.style.cssText = `
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10000;
+        `;
+        
+        modal.innerHTML = `
+            <div class="modal-content" style="background: #2a2a2a; padding: 30px; border-radius: 12px; max-width: 500px; min-width: 400px; text-align: center;">
+                <h3 style="color: #fff; margin-bottom: 20px;">📥 Downloading Video</h3>
+                <p style="color: #ccc; margin-bottom: 20px; word-break: break-word;">${title}</p>
+                
+                <div class="progress-container" style="margin-bottom: 20px;">
+                    <div class="progress-bar-bg" style="background: #444; height: 10px; border-radius: 5px; overflow: hidden;">
+                        <div class="progress-bar-fill" style="background: linear-gradient(90deg, #007bff, #0056b3); height: 100%; width: 0%; transition: width 0.3s ease; border-radius: 5px;"></div>
+                    </div>
+                    <div class="progress-text" style="color: #ccc; margin-top: 10px; font-size: 14px;">
+                        <div class="progress-percent">Starting download...</div>
+                        <div class="progress-details" style="font-size: 12px; margin-top: 5px; opacity: 0.8;"></div>
+                    </div>
+                </div>
+                
+                <button onclick="this.closest('.modal').style.display='none'" 
+                        style="padding: 8px 16px; background: #666; color: white; border: none; border-radius: 6px; cursor: pointer;">
+                    Hide Progress
+                </button>
+            </div>
+        `;
+        
+        return modal;
+    }
+
+    updateProgressModal(modal, progress) {
+        const progressFill = modal.querySelector('.progress-bar-fill');
+        const progressPercent = modal.querySelector('.progress-percent');
+        const progressDetails = modal.querySelector('.progress-details');
+        
+        if (progress.percent !== undefined) {
+            progressFill.style.width = `${progress.percent}%`;
+            progressPercent.textContent = `${progress.percent.toFixed(1)}% downloaded`;
+        }
+        
+        let details = [];
+        if (progress.downloaded && progress.total) {
+            details.push(`${progress.downloaded} of ${progress.total}`);
+        }
+        if (progress.speed) {
+            details.push(`Speed: ${progress.speed}`);
+        }
+        if (progress.eta) {
+            details.push(`ETA: ${progress.eta}`);
+        }
+        
+        progressDetails.textContent = details.join(' • ');
     }
 
     // Instagram Search Methods
@@ -2363,10 +2662,32 @@ class VideoPlayerController {
     }
 
     toggleFullscreen() {
-        if (!document.fullscreenElement) {
-            this.videoContainer.requestFullscreen();
-        } else {
-            document.exitFullscreen();
+        try {
+            if (!document.fullscreenElement) {
+                // Enter fullscreen
+                this.videoContainer.requestFullscreen().catch(err => {
+                    console.error('Error attempting to enable fullscreen:', err);
+                    this.showNotification('Could not enter fullscreen mode', 'error');
+                });
+            } else {
+                // Exit fullscreen
+                document.exitFullscreen().catch(err => {
+                    console.error('Error attempting to exit fullscreen:', err);
+                    this.showNotification('Could not exit fullscreen mode', 'error');
+                });
+            }
+        } catch (error) {
+            console.error('Fullscreen API error:', error);
+            this.showNotification('Fullscreen not supported', 'error');
+        }
+    }
+
+    exitFullscreen() {
+        if (document.fullscreenElement) {
+            document.exitFullscreen().catch(err => {
+                console.error('Error attempting to exit fullscreen:', err);
+                this.showNotification('Could not exit fullscreen mode', 'error');
+            });
         }
     }
 
@@ -2571,29 +2892,22 @@ class VideoPlayerController {
             if (aspectRatio < 0.8) {
                 // Vertical video (portrait mode - height > width)
                 container.classList.add('vertical-video');
-                
-                // Calculate optimal sizing for vertical videos
-                this.optimizeVerticalVideoSize(video);
-                
-                // Force a layout recalculation
-                container.style.display = 'none';
-                container.offsetHeight; // Trigger reflow
-                container.style.display = 'flex';
+                console.log('Applied vertical-video class - CSS object-fit will handle aspect ratio');
             } else if (aspectRatio > 1.4) {
                 // Wide horizontal video
                 container.classList.add('horizontal-video');
                 console.log('Applied horizontal-video class');
-                
-                // Reset custom sizing for horizontal videos
-                this.resetVideoSizing();
             } else {
                 // Square or moderately rectangular video
                 container.classList.add('square-video');
                 console.log('Applied square-video class');
-                
-                // Reset custom sizing for square videos
-                this.resetVideoSizing();
             }
+            
+            // Reset any manual video sizing - let CSS object-fit handle it
+            video.style.width = '';
+            video.style.height = '';
+            video.style.maxWidth = '';
+            video.style.maxHeight = '';
             
             // Update video info display with aspect ratio indicator
             if (this.videoResolution) {
@@ -2602,33 +2916,9 @@ class VideoPlayerController {
                                   ' (Square)';
                 this.videoResolution.textContent = `${video.videoWidth}x${video.videoHeight}${orientation}`;
             }
+            
+            console.log(`Video aspect ratio: ${aspectRatio.toFixed(2)} - Using CSS object-fit for proper display`);
         }
-    }
-
-    optimizeVerticalVideoSize(video) {
-        // Calculate available space (accounting for controls and UI)
-        const availableHeight = window.innerHeight - 120; // Header + controls
-        const availableWidth = window.innerWidth - (this.isPlaylistCollapsed ? 0 : 350); // Playlist width
-        
-        // Calculate optimal dimensions to fit entire video
-        const videoAspectRatio = video.videoWidth / video.videoHeight;
-        
-        let optimalWidth = availableHeight * videoAspectRatio;
-        let optimalHeight = availableHeight;
-        
-        // If calculated width is too wide, constrain by width instead
-        if (optimalWidth > availableWidth * 0.6) {
-            optimalWidth = availableWidth * 0.6;
-            optimalHeight = optimalWidth / videoAspectRatio;
-        }
-        
-        // Apply the calculated dimensions
-        video.style.width = `${optimalWidth}px`;
-        video.style.height = `${optimalHeight}px`;
-        video.style.maxWidth = 'none';
-        video.style.maxHeight = 'none';
-        
-        console.log(`Optimized vertical video size: ${optimalWidth.toFixed(0)}x${optimalHeight.toFixed(0)}`);
     }
 
     onTimeUpdate() {
@@ -2714,8 +3004,43 @@ class VideoPlayerController {
     }
 
     onFullscreenChange() {
-        // Update fullscreen button state if needed
-        // Could add different icon for exit fullscreen
+        // Update fullscreen button state and icon
+        const isFullscreen = !!document.fullscreenElement;
+        
+        if (this.fullscreenBtn) {
+            // Update button title and icon based on fullscreen state
+            if (isFullscreen) {
+                this.fullscreenBtn.title = 'Exit Fullscreen (F11 or ESC)';
+                // Update icon to show exit fullscreen
+                const icon = this.fullscreenBtn.querySelector('svg path');
+                if (icon) {
+                    icon.setAttribute('d', 'M5,16H8V19H10V14H5M16,8V10H19V8M14,19H16V16H19V14H14M5,8H8V5H10V10H5V8Z');
+                }
+            } else {
+                this.fullscreenBtn.title = 'Fullscreen (F11)';
+                // Update icon to show enter fullscreen
+                const icon = this.fullscreenBtn.querySelector('svg path');
+                if (icon) {
+                    icon.setAttribute('d', 'M5,5H10V7H7V10H5V5M14,5H19V10H17V7H14V5M17,14H19V19H14V17H17V14M10,17V19H5V14H7V17H10Z');
+                }
+            }
+        }
+        
+        // Handle floating close button visibility
+        if (this.floatingCloseBtn) {
+            if (isFullscreen) {
+                this.floatingCloseBtn.classList.remove('hidden');
+            } else {
+                this.floatingCloseBtn.classList.add('hidden');
+            }
+        }
+        
+        // Add fullscreen class to body for additional styling if needed
+        if (isFullscreen) {
+            document.body.classList.add('fullscreen-mode');
+        } else {
+            document.body.classList.remove('fullscreen-mode');
+        }
     }
 
     onDragOver(event) {
@@ -2759,10 +3084,26 @@ class VideoPlayerController {
     }
 
     onKeyDown(event) {
+        // Don't handle keyboard shortcuts when user is typing in input fields
+        if (event.target && (event.target.tagName === 'INPUT' || event.target.tagName === 'TEXTAREA')) {
+            return; // Let the input handle the keypress normally
+        }
+        
         switch (event.code) {
             case 'Space':
                 event.preventDefault();
                 this.togglePlayback();
+                break;
+            case 'F11':
+                event.preventDefault();
+                this.toggleFullscreen();
+                break;
+            case 'Escape':
+                // Only handle ESC for exiting fullscreen if we're in fullscreen mode
+                if (document.fullscreenElement) {
+                    event.preventDefault();
+                    this.toggleFullscreen();
+                }
                 break;
             case 'KeyF':
                 if (event.ctrlKey || event.metaKey) {
@@ -2876,7 +3217,14 @@ class VideoPlayerController {
 
         // Reset aspect ratio classes and video sizing
         this.videoContainer.classList.remove('vertical-video', 'horizontal-video', 'square-video');
-        this.resetVideoSizing();
+        
+        // Reset any custom video styling - let CSS object-fit handle aspect ratios
+        if (this.videoPlayer) {
+            this.videoPlayer.style.width = '';
+            this.videoPlayer.style.height = '';
+            this.videoPlayer.style.maxWidth = '';
+            this.videoPlayer.style.maxHeight = '';
+        }
 
         // Icons
         this.playIcon.style.display = 'block';
@@ -2886,16 +3234,6 @@ class VideoPlayerController {
 
         // Controls
         this.disableControls();
-    }
-
-    resetVideoSizing() {
-        // Reset any custom sizing applied to the video element
-        if (this.videoPlayer) {
-            this.videoPlayer.style.width = '';
-            this.videoPlayer.style.height = '';
-            this.videoPlayer.style.maxWidth = '';
-            this.videoPlayer.style.maxHeight = '';
-        }
     }
 
     updatePlaylistNavigation() {
@@ -3173,6 +3511,8 @@ class VideoPlayerController {
             return;
         }
         
+        // Remove hidden class and show modal
+        this.trimModal.classList.remove('hidden');
         this.trimModal.style.display = 'flex';
         
         // Reset form
@@ -3182,6 +3522,8 @@ class VideoPlayerController {
     }
 
     closeTrimModalDialog() {
+        // Add hidden class and hide modal
+        this.trimModal.classList.add('hidden');
         this.trimModal.style.display = 'none';
     }
 
@@ -3247,6 +3589,13 @@ class VideoPlayerController {
             return;
         }
         
+        // Validate time format (should be HH:MM:SS)
+        const timePattern = /^\d{2}:\d{2}:\d{2}$/;
+        if (!timePattern.test(startTime) || !timePattern.test(endTime)) {
+            this.showNotification('Please use HH:MM:SS format for times', 'error');
+            return;
+        }
+        
         const startSeconds = this.parseTimeInput(startTime);
         const endSeconds = this.parseTimeInput(endTime);
         
@@ -3272,7 +3621,7 @@ class VideoPlayerController {
             const outputPath = `${pathObj.dir}/${pathObj.name}_trimmed_${timestamp}${extension}`;
             
             // Call trim API
-            const result = await window.electronAPI.trimVideo(
+            const outputFilePath = await window.electronAPI.trimVideo(
                 inputPath,
                 outputPath,
                 startTime,
@@ -3280,19 +3629,16 @@ class VideoPlayerController {
                 extractAudioOnly
             );
             
-            if (result.success) {
-                this.showNotification(`${extractAudioOnly ? 'Audio' : 'Video'} trimmed successfully!`, 'success');
-                this.setStatus('Trim completed');
-                
-                // Add to playlist if it's a video
-                if (!extractAudioOnly) {
-                    this.addToPlaylist(outputPath);
-                }
-                
-                this.closeTrimModalDialog();
-            } else {
-                throw new Error(result.error || 'Trim operation failed');
+            this.showNotification(`${extractAudioOnly ? 'Audio' : 'Video'} trimmed successfully!`, 'success');
+            this.setStatus('Trim completed');
+            
+            // Add to playlist if it's a video
+            if (!extractAudioOnly) {
+                this.addToPlaylist(outputFilePath);
             }
+            
+            this.closeTrimModalDialog();
+            
         } catch (error) {
             console.error('Trim error:', error);
             this.showNotification(`Trim failed: ${error.message}`, 'error');

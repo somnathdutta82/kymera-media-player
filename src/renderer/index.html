@@ -47,6 +47,13 @@
                 </div>
                 
                 <div id="videoContainer" class="video-container">
+                    <!-- Floating fullscreen close button -->
+                    <button id="floatingCloseBtn" class="floating-close-btn hidden" title="Exit Fullscreen (ESC)">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z"/>
+                        </svg>
+                    </button>
+                    
                     <div id="dropZone" class="drop-zone">
                         <div class="drop-message">
                             <svg width="64" height="64" viewBox="0 0 24 24" fill="currentColor">
@@ -57,7 +64,7 @@
                         </div>
                     </div>
                     
-                    <video id="videoPlayer" controls style="display: none;">
+                    <video id="videoPlayer" style="display: none;">
                         Your browser does not support the video tag.
                     </video>
                     
@@ -239,7 +246,7 @@
             </div>
             <div class="modal-body">
                 <div class="search-container">
-                    <input type="text" id="youtubeSearchInput" placeholder="Enter keywords (e.g., 'music rock band') or paste YouTube URL..." />
+                    <input type="text" id="youtubeSearchInput" placeholder="Enter multiple keywords (e.g., 'artist song name') or paste YouTube URL..." />
                     <button id="searchButton" class="search-btn">Search</button>
                 </div>
                 <div id="searchResults" class="search-results">
