@@ -142,38 +142,42 @@
                         </svg>
                     </button>
                     
-                    <button id="playPauseBtn" class="control-btn" disabled>
-                        <svg id="playIcon" width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                    <button id="playPauseBtn" class="control-btn" disabled title="Play/Pause" aria-label="Play or pause video">
+                        <svg id="playIcon" width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                             <path d="M8,5.14V19.14L19,12.14L8,5.14Z"/>
                         </svg>
-                        <svg id="pauseIcon" width="24" height="24" viewBox="0 0 24 24" fill="currentColor" style="display: none;">
+                        <svg id="pauseIcon" width="24" height="24" viewBox="0 0 24 24" fill="currentColor" class="hidden" aria-hidden="true">
                             <path d="M14,19H18V5H14M6,19H10V5H6V19Z"/>
                         </svg>
+                        <span class="sr-only">Play/Pause</span>
                     </button>
                     
-                    <button id="stopBtn" class="control-btn" disabled>
-                        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                    <button id="stopBtn" class="control-btn" disabled title="Stop playback" aria-label="Stop video playback">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                             <path d="M18,18H6V6H18V18Z"/>
                         </svg>
+                        <span class="sr-only">Stop</span>
                     </button>
                     
-                    <button id="nextBtn" class="control-btn" disabled>
-                        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                    <button id="nextBtn" class="control-btn" disabled title="Next video" aria-label="Play next video in playlist">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                             <path d="M16,18H18V6H16V18M6,18L14.5,12L6,6V18Z"/>
                         </svg>
+                        <span class="sr-only">Next</span>
                     </button>
                     
-                    <button id="fullscreenBtn" class="control-btn" disabled>
-                        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                    <button id="fullscreenBtn" class="control-btn" disabled title="Toggle fullscreen" aria-label="Toggle fullscreen mode">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                             <path d="M5,5H10V7H7V10H5V5M14,5H19V10H17V7H14V5M17,14H19V19H14V17H17V14M10,17V19H5V14H7V17H10Z"/>
                         </svg>
+                        <span class="sr-only">Fullscreen</span>
                     </button>
                     
                     <button id="recordBtn" class="control-btn" disabled title="Record Video">
                         <svg id="recordIcon" width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
                             <path d="M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M12,4A8,8 0 0,1 20,12A8,8 0 0,1 12,20A8,8 0 0,1 4,12A8,8 0 0,1 12,4Z"/>
                         </svg>
-                        <svg id="recordingIcon" width="24" height="24" viewBox="0 0 24 24" fill="currentColor" style="display: none;">
+                        <svg id="recordingIcon" width="24" height="24" viewBox="0 0 24 24" fill="currentColor" class="hidden" aria-hidden="true">
                             <path d="M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M12,4A8,8 0 0,1 20,12A8,8 0 0,1 12,20A8,8 0 0,1 4,12A8,8 0 0,1 12,4M9,9V15H15V9"/>
                         </svg>
                     </button>
@@ -184,20 +188,37 @@
                         </svg>
                     </button>
                     
+                    <button id="bluetoothBtn" class="control-btn bluetooth-toggle" title="Toggle Bluetooth">
+                        <svg id="bluetoothIcon" width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M17.71,7.71L12,2H11V9.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L11,14.41V22H12L17.71,16.29L13.41,12L17.71,7.71M13,5.83L15.17,8L13,10.17V5.83M13,13.83L15.17,16L13,18.17V13.83Z"/>
+                        </svg>
+                        <svg id="bluetoothOffIcon" width="24" height="24" viewBox="0 0 24 24" fill="currentColor" class="hidden" aria-hidden="true">
+                            <path d="M13,5.83L15.17,8L13,10.17V5.83M13,13.83L15.17,16L13,18.17V13.83M17.71,7.71L12,2H11V9.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L11,14.41V22H12L17.71,16.29L13.41,12L17.71,7.71M7.5,6.5L6.5,7.5L20.5,21.5L21.5,20.5L7.5,6.5Z"/>
+                        </svg>
+                        <div id="bluetoothStatus" class="bluetooth-status"></div>
+                    </button>
+                    
                     <button id="equalizerBtn" class="control-btn" disabled title="Audio Equalizer">
                         <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
                             <path d="M4,6V8H6V18H8V8H10V6H4M12,4V8H14V18H16V8H18V4H12M20,9V11H22V21H24V11H26V9H20Z"/>
                         </svg>
                     </button>
+                    
+                    <button id="videoInfoToggleBtn" class="control-btn" title="Toggle Video Stats">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M13,9H18.5L13,3.5V9M6,2H14L20,8V20A2,2 0 0,1 18,22H6C4.89,22 4,21.1 4,20V4C4,2.89 4.89,2 6,2M15,18V16H6V18H15M18,14V12H6V14H18Z"/>
+                        </svg>
+                    </button>
                 </div>
                 
                 <div class="volume-control">
-                    <button id="muteBtn" class="control-btn">
-                        <svg id="volumeIcon" width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                    <button id="muteBtn" class="control-btn" title="Toggle mute" aria-label="Mute or unmute audio">
+                        <svg id="volumeIcon" width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                             <path d="M14,3.23V5.29C16.89,6.15 19,8.83 19,12C19,15.17 16.89,17.85 14,18.71V20.77C18.01,19.86 21,16.28 21,12C21,7.72 18.01,4.14 14,3.23M16.5,12C16.5,10.23 15.5,8.71 14,7.97V16C15.5,15.29 16.5,13.76 16.5,12M3,9V15H7L12,20V4L7,9H3Z"/>
                         </svg>
+                        <span class="sr-only">Mute</span>
                     </button>
-                    <input type="range" id="volumeSlider" min="0" max="100" value="100" class="volume-slider">
+                    <input type="range" id="volumeSlider" min="0" max="100" value="100" class="volume-slider" title="Volume control" aria-label="Adjust volume level">
                 </div>
             </div>
         </header>
@@ -205,31 +226,31 @@
         <!-- Status bar -->
         <footer class="status-bar">
             <div id="statusText">Ready</div>
-            <div id="loadingSpinner" class="spinner" style="display: none;"></div>
+            <div id="loadingSpinner" class="spinner hidden"></div>
         </footer>
     </div>
 
     <!-- YouTube Search Modal -->
-    <div id="youtubeModal" class="modal" style="display: none;">
+    <div id="youtubeModal" class="modal hidden" role="dialog" aria-labelledby="youtube-modal-title" aria-modal="true">
         <div class="modal-content youtube-modal">
             <div class="modal-header">
-                <h2>Search YouTube Videos</h2>
+                <h2 id="youtube-modal-title">Search YouTube Videos</h2>
                 <span class="close" id="closeYoutubeModal">&times;</span>
             </div>
             <div class="modal-body">
                 <div class="search-container">
-                    <input type="text" id="youtubeSearchInput" placeholder="Enter search keywords..." />
+                    <input type="text" id="youtubeSearchInput" placeholder="Enter keywords (e.g., 'music rock band') or paste YouTube URL..." />
                     <button id="searchButton" class="search-btn">Search</button>
                 </div>
                 <div id="searchResults" class="search-results">
-                    <div class="no-results">Enter keywords to search for YouTube videos</div>
+                    <div class="no-results">Enter keywords or paste a YouTube URL</div>
                 </div>
             </div>
         </div>
     </div>
 
     <!-- Instagram Search Modal -->
-    <div id="instagramModal" class="modal" style="display: none;">
+    <div id="instagramModal" class="modal hidden" role="dialog" aria-labelledby="instagram-modal-title" aria-modal="true">
         <div class="modal-content instagram-modal">
             <div class="modal-header">
                 <h2>Instagram Content</h2>
@@ -248,7 +269,7 @@
     </div>
 
     <!-- Trim Modal -->
-    <div id="trimModal" class="modal" style="display: none;">
+    <div id="trimModal" class="modal hidden" role="dialog" aria-labelledby="trim-modal-title" aria-modal="true">
         <div class="modal-content trim-modal">
             <div class="modal-header">
                 <h2>Trim Video/Audio</h2>
@@ -302,25 +323,61 @@
     </div>
 
     <!-- Equalizer Modal -->
-    <div id="equalizerModal" class="modal" style="display: none;">
+    <div id="equalizerModal" class="modal hidden" role="dialog" aria-labelledby="equalizer-modal-title" aria-modal="true">
         <div class="modal-content equalizer-modal">
             <div class="modal-header">
-                <h2>Audio Equalizer</h2>
-                <button id="closeEqualizerModal" class="close-btn">&times;</button>
+                <h2 id="equalizer-modal-title">🎚️ Audio Equalizer</h2>
+                <button id="closeEqualizerModal" class="close-btn" aria-label="Close equalizer" title="Close equalizer">&times;</button>
             </div>
             <div class="equalizer-content">
                 <!-- Presets Section -->
                 <div class="equalizer-presets">
                     <h3>Presets</h3>
-                    <div class="preset-buttons">
-                        <button class="preset-btn active" data-preset="flat">Flat</button>
-                        <button class="preset-btn" data-preset="rock">Rock</button>
-                        <button class="preset-btn" data-preset="pop">Pop</button>
-                        <button class="preset-btn" data-preset="jazz">Jazz</button>
-                        <button class="preset-btn" data-preset="classical">Classical</button>
-                        <button class="preset-btn" data-preset="bass-boost">Bass Boost</button>
-                        <button class="preset-btn" data-preset="vocal-boost">Vocal Boost</button>
-                        <button class="preset-btn" data-preset="electronic">Electronic</button>
+                    <div class="preset-buttons" role="group" aria-label="Equalizer presets">
+                        <button type="button" class="preset-btn active" data-preset="flat" aria-pressed="true" title="Apply flat equalizer preset">
+                            <span class="preset-icon">♭</span>
+                            <span class="preset-label">Flat</span>
+                        </button>
+                        <button type="button" class="preset-btn" data-preset="rock" aria-pressed="false" title="Apply rock equalizer preset">
+                            <span class="preset-icon">🎸</span>
+                            <span class="preset-label">Rock</span>
+                        </button>
+                        <button type="button" class="preset-btn" data-preset="pop" aria-pressed="false" title="Apply pop equalizer preset">
+                            <span class="preset-icon">🎵</span>
+                            <span class="preset-label">Pop</span>
+                        </button>
+                        <button type="button" class="preset-btn" data-preset="jazz" aria-pressed="false" title="Apply jazz equalizer preset">
+                            <span class="preset-icon">🎺</span>
+                            <span class="preset-label">Jazz</span>
+                        </button>
+                        <button type="button" class="preset-btn" data-preset="classical" aria-pressed="false" title="Apply classical equalizer preset">
+                            <span class="preset-icon">🎼</span>
+                            <span class="preset-label">Classical</span>
+                        </button>
+                        <button type="button" class="preset-btn" data-preset="bass-boost" aria-pressed="false" title="Apply bass boost equalizer preset">
+                            <span class="preset-icon">🔊</span>
+                            <span class="preset-label">Bass Boost</span>
+                        </button>
+                        <button type="button" class="preset-btn" data-preset="vocal-boost" aria-pressed="false" title="Apply vocal boost equalizer preset">
+                            <span class="preset-icon">🎤</span>
+                            <span class="preset-label">Vocal Boost</span>
+                        </button>
+                        <button type="button" class="preset-btn" data-preset="electronic" aria-pressed="false" title="Apply electronic equalizer preset">
+                            <span class="preset-icon">⚡</span>
+                            <span class="preset-label">Electronic</span>
+                        </button>
+                        <button type="button" class="preset-btn" data-preset="acoustic" aria-pressed="false" title="Apply acoustic equalizer preset">
+                            <span class="preset-icon">🎻</span>
+                            <span class="preset-label">Acoustic</span>
+                        </button>
+                        <button type="button" class="preset-btn" data-preset="hip-hop" aria-pressed="false" title="Apply hip-hop equalizer preset">
+                            <span class="preset-icon">🎤</span>
+                            <span class="preset-label">Hip-Hop</span>
+                        </button>
+                        <button type="button" class="preset-btn" data-preset="speech" aria-pressed="false" title="Apply speech/podcast equalizer preset">
+                            <span class="preset-icon">🗣️</span>
+                            <span class="preset-label">Speech</span>
+                        </button>
                     </div>
                 </div>
 
@@ -338,53 +395,53 @@
                     <h3>Frequency Bands</h3>
                     <div class="bands-container">
                         <div class="band-control">
-                            <label>32 Hz</label>
-                            <input type="range" class="eq-slider" data-frequency="32" min="-15" max="15" value="0" step="0.1" orient="vertical">
+                            <label for="eq-32">32 Hz</label>
+                            <input type="range" id="eq-32" class="eq-slider" data-frequency="32" min="-15" max="15" value="0" step="0.1" orient="vertical" title="Adjust 32 Hz frequency band" aria-label="32 Hz equalizer band">
                             <span class="band-value">0 dB</span>
                         </div>
                         <div class="band-control">
-                            <label>63 Hz</label>
-                            <input type="range" class="eq-slider" data-frequency="63" min="-15" max="15" value="0" step="0.1" orient="vertical">
+                            <label for="eq-63">63 Hz</label>
+                            <input type="range" id="eq-63" class="eq-slider" data-frequency="63" min="-15" max="15" value="0" step="0.1" orient="vertical" title="Adjust 63 Hz frequency band" aria-label="63 Hz equalizer band">
                             <span class="band-value">0 dB</span>
                         </div>
                         <div class="band-control">
-                            <label>125 Hz</label>
-                            <input type="range" class="eq-slider" data-frequency="125" min="-15" max="15" value="0" step="0.1" orient="vertical">
+                            <label for="eq-125">125 Hz</label>
+                            <input type="range" id="eq-125" class="eq-slider" data-frequency="125" min="-15" max="15" value="0" step="0.1" orient="vertical" title="Adjust 125 Hz frequency band" aria-label="125 Hz equalizer band">
                             <span class="band-value">0 dB</span>
                         </div>
                         <div class="band-control">
-                            <label>250 Hz</label>
-                            <input type="range" class="eq-slider" data-frequency="250" min="-15" max="15" value="0" step="0.1" orient="vertical">
+                            <label for="eq-250">250 Hz</label>
+                            <input type="range" id="eq-250" class="eq-slider" data-frequency="250" min="-15" max="15" value="0" step="0.1" orient="vertical" title="Adjust 250 Hz frequency band" aria-label="250 Hz equalizer band">
                             <span class="band-value">0 dB</span>
                         </div>
                         <div class="band-control">
-                            <label>500 Hz</label>
-                            <input type="range" class="eq-slider" data-frequency="500" min="-15" max="15" value="0" step="0.1" orient="vertical">
+                            <label for="eq-500">500 Hz</label>
+                            <input type="range" id="eq-500" class="eq-slider" data-frequency="500" min="-15" max="15" value="0" step="0.1" orient="vertical" title="Adjust 500 Hz frequency band" aria-label="500 Hz equalizer band">
                             <span class="band-value">0 dB</span>
                         </div>
                         <div class="band-control">
-                            <label>1 kHz</label>
-                            <input type="range" class="eq-slider" data-frequency="1000" min="-15" max="15" value="0" step="0.1" orient="vertical">
+                            <label for="eq-1000">1 kHz</label>
+                            <input type="range" id="eq-1000" class="eq-slider" data-frequency="1000" min="-15" max="15" value="0" step="0.1" orient="vertical" title="Adjust 1 kHz frequency band" aria-label="1 kHz equalizer band">
                             <span class="band-value">0 dB</span>
                         </div>
                         <div class="band-control">
-                            <label>2 kHz</label>
-                            <input type="range" class="eq-slider" data-frequency="2000" min="-15" max="15" value="0" step="0.1" orient="vertical">
+                            <label for="eq-2000">2 kHz</label>
+                            <input type="range" id="eq-2000" class="eq-slider" data-frequency="2000" min="-15" max="15" value="0" step="0.1" orient="vertical" title="Adjust 2 kHz frequency band" aria-label="2 kHz equalizer band">
                             <span class="band-value">0 dB</span>
                         </div>
                         <div class="band-control">
-                            <label>4 kHz</label>
-                            <input type="range" class="eq-slider" data-frequency="4000" min="-15" max="15" value="0" step="0.1" orient="vertical">
+                            <label for="eq-4000">4 kHz</label>
+                            <input type="range" id="eq-4000" class="eq-slider" data-frequency="4000" min="-15" max="15" value="0" step="0.1" orient="vertical" title="Adjust 4 kHz frequency band" aria-label="4 kHz equalizer band">
                             <span class="band-value">0 dB</span>
                         </div>
                         <div class="band-control">
-                            <label>8 kHz</label>
-                            <input type="range" class="eq-slider" data-frequency="8000" min="-15" max="15" value="0" step="0.1" orient="vertical">
+                            <label for="eq-8000">8 kHz</label>
+                            <input type="range" id="eq-8000" class="eq-slider" data-frequency="8000" min="-15" max="15" value="0" step="0.1" orient="vertical" title="Adjust 8 kHz frequency band" aria-label="8 kHz equalizer band">
                             <span class="band-value">0 dB</span>
                         </div>
                         <div class="band-control">
-                            <label>16 kHz</label>
-                            <input type="range" class="eq-slider" data-frequency="16000" min="-15" max="15" value="0" step="0.1" orient="vertical">
+                            <label for="eq-16000">16 kHz</label>
+                            <input type="range" id="eq-16000" class="eq-slider" data-frequency="16000" min="-15" max="15" value="0" step="0.1" orient="vertical" title="Adjust 16 kHz frequency band" aria-label="16 kHz equalizer band">
                             <span class="band-value">0 dB</span>
                         </div>
                     </div>
@@ -423,6 +480,339 @@
                     <button id="saveEqualizerPreset" class="action-btn secondary">Save Preset</button>
                     <button id="toggleEqualizer" class="action-btn primary">Enable Equalizer</button>
                 </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div id="settingsModal" class="modal hidden" role="dialog" aria-labelledby="settings-modal-title" aria-modal="true">
+        <div class="modal-content settings-modal">
+            <div class="modal-header">
+                <h2>Settings</h2>
+                <button id="closeSettingsModal" class="close-btn">&times;</button>
+            </div>
+            
+            <!-- Tab Navigation -->
+            <div class="settings-tabs" role="tablist" aria-label="Settings Tabs">
+                <button id="tab-video" type="button" class="tab-btn active" data-tab="video" role="tab" aria-selected="true" aria-controls="videoTab">Video</button>
+                <button id="tab-audio" type="button" class="tab-btn" data-tab="audio" role="tab" aria-selected="false" aria-controls="audioTab">Audio</button>
+                <button id="tab-bluetooth" type="button" class="tab-btn" data-tab="bluetooth" role="tab" aria-selected="false" aria-controls="bluetoothTab">Bluetooth</button>
+            </div>
+            
+            <div class="settings-content">
+                <!-- Video Settings Tab -->
+                <div id="videoTab" class="tab-content active" role="tabpanel" aria-labelledby="tab-video">
+                    <!-- Video Quality & Performance -->
+                    <div class="settings-section">
+                        <h3>Video Quality & Performance</h3>
+                        <div class="setting-group">
+                            <label class="setting-label">
+                                Default Video Quality
+                                <select id="defaultVideoQuality" class="setting-select">
+                                    <option value="auto">Auto (Best Available)</option>
+                                    <option value="4k">4K (2160p)</option>
+                                    <option value="1440p">1440p (2K)</option>
+                                    <option value="1080p">1080p (Full HD)</option>
+                                    <option value="720p">720p (HD)</option>
+                                    <option value="480p">480p (SD)</option>
+                                </select>
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="enableHardwareDecoding">
+                                <span class="checkbox-text">Enable hardware video decoding (GPU acceleration)</span>
+                                <span class="setting-help">May improve performance but can cause issues on some systems</span>
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="enableHDRProcessing">
+                                <span class="checkbox-text">Enable HDR processing and tone mapping</span>
+                                <span class="setting-help">Automatically convert HDR content to SDR for better compatibility</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Video Display -->
+                    <div class="settings-section">
+                        <h3>Video Display</h3>
+                        <div class="setting-group">
+                            <label class="setting-label">
+                                Video Scaling Mode
+                                <select id="videoScalingMode" class="setting-select">
+                                    <option value="contain">Fit to window (maintain aspect ratio)</option>
+                                    <option value="cover">Fill window (may crop)</option>
+                                    <option value="fill">Stretch to fill</option>
+                                </select>
+                            </label>
+                            <label class="setting-label">
+                                Background Color
+                                <input type="color" id="videoBackgroundColor" value="#000000" class="color-input">
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="enableVideoInfo">
+                                <span class="checkbox-text">Show video information overlay</span>
+                                <span class="setting-help">Display codec, resolution, and bitrate information</span>
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="enableSubtitles">
+                                <span class="checkbox-text">Enable subtitle support</span>
+                                <span class="setting-help">Automatically load .srt, .vtt, and .ass subtitle files</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Video Processing -->
+                    <div class="settings-section">
+                        <h3>Video Processing</h3>
+                        <div class="setting-group">
+                            <label class="setting-label">
+                                Brightness
+                                <input type="range" id="videoBrightness" min="-100" max="100" value="0" class="range-input">
+                                <span class="range-value">0%</span>
+                            </label>
+                            <label class="setting-label">
+                                Contrast
+                                <input type="range" id="videoContrast" min="-100" max="100" value="0" class="range-input">
+                                <span class="range-value">0%</span>
+                            </label>
+                            <label class="setting-label">
+                                Saturation
+                                <input type="range" id="videoSaturation" min="-100" max="100" value="0" class="range-input">
+                                <span class="range-value">0%</span>
+                            </label>
+                            <label class="setting-label">
+                                Hue
+                                <input type="range" id="videoHue" min="-180" max="180" value="0" class="range-input">
+                                <span class="range-value">0°</span>
+                            </label>
+                            <button id="resetVideoFilters" class="action-btn secondary">Reset All Filters</button>
+                        </div>
+                    </div>
+
+                    <!-- Smart Import Settings -->
+                    <div class="settings-section">
+                        <h3>Smart Import</h3>
+                        <div class="setting-group">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="enableSmartRemux">
+                                <span class="checkbox-text">Enable Smart Remux</span>
+                                <span class="setting-help">Copy video, transcode unsupported audio to AAC</span>
+                            </label>
+                            <div class="sub-settings" id="remuxSettings">
+                                <label class="setting-label">
+                                    Audio Codec
+                                    <select id="remuxAudioCodec" class="setting-select">
+                                        <option value="aac">AAC</option>
+                                        <option value="mp3">MP3</option>
+                                    </select>
+                                </label>
+                                <label class="setting-label">
+                                    Audio Bitrate
+                                    <input id="remuxAudioBitrate" value="192k" placeholder="192k" class="setting-input">
+                                </label>
+                                <label class="setting-label">
+                                    Container Format
+                                    <select id="remuxContainer" class="setting-select">
+                                        <option value=".mp4">MP4</option>
+                                        <option value=".webm">WebM</option>
+                                    </select>
+                                </label>
+                            </div>
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="enableSmartAudioConvert">
+                                <span class="checkbox-text">Enable Smart Audio Convert</span>
+                                <span class="setting-help">Convert unsupported audio formats to MP3/FLAC</span>
+                            </label>
+                            <div class="sub-settings" id="audioConvertSettings">
+                                <label class="setting-label">
+                                    Audio Output Format
+                                    <select id="audioOutExt" class="setting-select">
+                                        <option value="mp3">MP3</option>
+                                        <option value="flac">FLAC</option>
+                                    </select>
+                                </label>
+                                <label class="setting-label">
+                                    Audio Bitrate
+                                    <input id="audioOutBitrate" value="192k" placeholder="192k" class="setting-input">
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Audio Settings Tab -->
+                <div id="audioTab" class="tab-content" role="tabpanel" aria-labelledby="tab-audio">
+                    <!-- Master Audio Controls -->
+                    <div class="settings-section">
+                        <h3>Master Audio Controls</h3>
+                        <div class="setting-group">
+                            <label class="setting-label">
+                                Master Volume
+                                <input type="range" id="masterVolume" min="0" max="100" value="100" class="range-input">
+                                <span class="range-value">100%</span>
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="enableVolumeBoost">
+                                <span class="checkbox-text">Enable volume boost (up to 200%)</span>
+                                <span class="setting-help">Allow volume levels above 100% (may cause distortion)</span>
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="enableNormalization">
+                                <span class="checkbox-text">Enable audio normalization</span>
+                                <span class="setting-help">Automatically adjust volume levels for consistent loudness</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Audio Output Device -->
+                    <div class="settings-section">
+                        <h3>Audio Output Device</h3>
+                        <div class="setting-group">
+                            <div class="device-selection">
+                                <select id="audioOutputSelect" class="device-select" title="Select audio output device" aria-label="Audio output device selection">
+                                    <option>Loading devices...</option>
+                                </select>
+                                <button id="refreshAudioDevicesBtn" class="refresh-btn">Refresh</button>
+                                <button id="testAudioOutputBtn" class="test-btn">Test</button>
+                            </div>
+                            <label class="setting-label">
+                                Audio Delay Compensation (ms)
+                                <input type="number" id="audioDelayMs" min="0" max="5000" value="0" class="delay-input">
+                                <span class="setting-help">Adjust if audio is out of sync with video</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Audio Effects -->
+                    <div class="settings-section">
+                        <h3>Audio Effects</h3>
+                        <div class="setting-group">
+                            <label class="setting-label">
+                                Bass Boost
+                                <input type="range" id="bassBoostSlider" min="0" max="10" value="0" step="0.1" class="range-input">
+                                <span class="range-value">0</span>
+                            </label>
+                            <label class="setting-label">
+                                Treble Boost
+                                <input type="range" id="trebleBoostSlider" min="0" max="10" value="0" step="0.1" class="range-input">
+                                <span class="range-value">0</span>
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="enableSpatialAudio">
+                                <span class="checkbox-text">Enable spatial audio processing</span>
+                                <span class="setting-help">Enhanced stereo imaging and soundstage</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- System Audio Settings -->
+                    <div class="settings-section">
+                        <h3>System Integration</h3>
+                        <div class="setting-group">
+                            <button id="openSoundSystemBtn" class="system-btn sound-btn">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M14,3.23V5.29C16.89,6.15 19,8.83 19,12C19,15.17 16.89,17.85 14,18.71V20.77C18.01,19.86 21,16.28 21,12C21,7.72 18.01,4.14 14,3.23M16.5,12C16.5,10.23 15.5,8.71 14,7.97V16C15.5,15.29 16.5,13.76 16.5,12M3,9V15H7L12,20V4L7,9H3Z"/>
+                                </svg>
+                                Open Sound Settings
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bluetooth Settings Tab -->
+                <div id="bluetoothTab" class="tab-content" role="tabpanel" aria-labelledby="tab-bluetooth">
+                    <!-- Connection Status -->
+                    <div class="settings-section">
+                        <h3>Connection Status</h3>
+                        <div class="status-indicator">
+                            <div id="bluetoothStatusIcon" class="status-icon disconnected"></div>
+                            <span id="bluetoothStatusText">Checking Bluetooth status...</span>
+                        </div>
+                    </div>
+
+                    <!-- Primary Bluetooth Device -->
+                    <div class="settings-section">
+                        <h3>Primary Bluetooth Device</h3>
+                        <div class="setting-group">
+                            <div class="device-selection">
+                                <select id="bluetoothAudioOutputSelect" class="device-select" title="Select primary Bluetooth audio device" aria-label="Primary Bluetooth audio device selection">
+                                    <option>Loading devices...</option>
+                                </select>
+                                <button id="refreshBluetoothDevicesBtn" class="refresh-btn">Refresh</button>
+                                <button id="testBluetoothOutputBtn" class="test-btn">Test</button>
+                                <button id="pairBluetoothDeviceBtn" class="test-btn">Pair</button>
+                            </div>
+                            <label class="setting-label">
+                                Primary Device Delay (ms)
+                                <input type="number" id="bluetoothAudioDelayMs" min="0" max="5000" value="0" class="delay-input">
+                                <span class="setting-help">Adjust if audio is out of sync with video</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Dual Output Section -->
+                    <div class="settings-section">
+                        <h3>Dual Output</h3>
+                        <div class="setting-group">
+                            <label class="toggle">
+                                <input type="checkbox" id="dualOutputEnabled" />
+                                <span class="slider"></span>
+                                <span class="toggle-label">Enable audio to two devices simultaneously</span>
+                            </label>
+                            <div id="secondaryOutputRow" class="device-selection">
+                                <select id="bluetoothAudioOutputSelect2" class="device-select" title="Select secondary Bluetooth audio device" aria-label="Secondary Bluetooth audio device selection">
+                                    <option>Loading devices...</option>
+                                </select>
+                                <button id="refreshBluetoothDevicesBtn2" class="refresh-btn">Refresh</button>
+                                <button id="testBluetoothOutputBtn2" class="test-btn">Test</button>
+                            </div>
+                            <div id="secondaryDelaySection">
+                                <label class="setting-label">
+                                    Secondary Device Delay (ms)
+                                    <input type="number" id="bluetoothAudioDelayMs2" min="0" max="5000" value="0" class="delay-input">
+                                    <span class="setting-help">Optional additional delay for the secondary device</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Connection Management -->
+                    <div class="settings-section">
+                        <h3>Connection Management</h3>
+                        <div class="setting-group">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="bluetoothKeepAlive">
+                                <span class="checkbox-text">Keep Bluetooth connection alive when paused</span>
+                                <span class="setting-help">Prevents Bluetooth devices from disconnecting during playback pauses</span>
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="autoReconnectBluetooth">
+                                <span class="checkbox-text">Auto-reconnect to last used Bluetooth device</span>
+                                <span class="setting-help">Automatically connect to previously used devices on startup</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- System Bluetooth Settings -->
+                    <div class="settings-section">
+                        <h3>System Integration</h3>
+                        <div class="setting-group">
+                            <button id="openBluetoothSystemBtn" class="system-btn bluetooth-btn">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M17.71,7.71L12,2H11V9.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L11,14.41V22H12L17.71,16.29L13.41,12L17.71,7.71M13,5.83L15.17,8L13,10.17V5.83M13,13.83L15.17,16L13,18.17V13.83Z"/>
+                                </svg>
+                                Open Bluetooth Settings
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="settings-actions">
+                <button id="resetAllSettings" class="action-btn secondary">Reset All</button>
+                <button id="exportSettings" class="action-btn secondary">Export</button>
+                <button id="importSettings" class="action-btn secondary">Import</button>
+                <button id="saveSettings" class="action-btn primary">Save Settings</button>
+                <button id="closeSettings" class="action-btn secondary">Close</button>
             </div>
         </div>
     </div>

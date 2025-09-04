@@ -27,6 +27,11 @@ export interface VideoMetadata {
     bitRate?: number;
     channels?: number;
     sampleRate?: number;
+  colorTransfer?: string;
+  colorPrimaries?: string;
+  colorSpace?: string;
+  isHDR10?: boolean;
+  sideData?: any;
   }>;
 }
 
@@ -129,16 +134,30 @@ export class VideoProcessor {
               bitRate: parseInt(String(format.bit_rate || '0')),
               formatName: format.format_name || 'unknown'
             },
-            streams: streams.map((stream: any) => ({
-              codecType: stream.codec_type || 'unknown',
-              codecName: stream.codec_name || 'unknown',
-              width: stream.width,
-              height: stream.height,
-              frameRate: stream.r_frame_rate,
-              bitRate: parseInt(String(stream.bit_rate || '0')),
-              channels: stream.channels,
-              sampleRate: parseInt(String(stream.sample_rate || '0'))
-            }))
+            streams: streams.map((stream: any) => {
+              const colorTransfer = stream.color_transfer || stream.color_transfer_characteristics || '';
+              const colorPrimaries = stream.color_primaries || '';
+              const colorSpace = stream.color_space || '';
+              const sideData = stream.side_data_list || [];
+              const transferLc = String(colorTransfer).toLowerCase();
+              const primLc = String(colorPrimaries).toLowerCase();
+              const isHDR10 = transferLc.includes('smpte2084') || transferLc.includes('pq') ? primLc.includes('bt2020') : false;
+              return {
+                codecType: stream.codec_type || 'unknown',
+                codecName: stream.codec_name || 'unknown',
+                width: stream.width,
+                height: stream.height,
+                frameRate: stream.r_frame_rate,
+                bitRate: parseInt(String(stream.bit_rate || '0')),
+                channels: stream.channels,
+                sampleRate: parseInt(String(stream.sample_rate || '0')),
+                colorTransfer,
+                colorPrimaries,
+                colorSpace,
+                isHDR10,
+                sideData
+              };
+            })
           };
 
           resolve(processedMetadata);
@@ -311,6 +330,55 @@ export class VideoProcessor {
         .on('error', (err: any) => {
           reject(new Error(`Failed to convert video: ${err.message}`));
         })
+        .run();
+    });
+  }
+
+  /**
+   * Convert HDR10 to SDR with tonemapping for playback compatibility
+   * Keeps audio codec from input unless specified.
+   */
+  async convertHDRToSDR(
+    inputPath: string,
+    outputPath: string,
+    options: { videoCodec?: string; audioCodec?: string; quality?: string } = {}
+  ): Promise<string> {
+    return new Promise((resolve, reject) => {
+      // Use zscale + tonemap to map from bt2020/pq to bt709/sdr
+      // Reference chain:
+      // zscale=t=linear:npl=100, format=gbrpf32le,
+      // zscale=p=bt709,tonemap=hable,format=yuv420p
+      const vf = [
+        'zscale=t=linear:npl=100',
+        'format=gbrpf32le',
+        'zscale=p=bt709',
+        'tonemap=hable',
+        'format=yuv420p'
+      ].join(',');
+
+      let command = ffmpeg(inputPath)
+        .videoFilters(vf)
+        .outputOptions(['-colorspace bt709', '-color_primaries bt709', '-color_trc bt709']);
+
+      // Video codec (default libx264 for broad compatibility)
+      command = command.videoCodec(options.videoCodec || 'libx264');
+      // Quality (CRF if provided)
+      if (options.quality) {
+        command = command.outputOptions([`-crf ${options.quality}`]);
+      } else {
+        command = command.outputOptions(['-crf 20']);
+      }
+      // Audio codec (copy or transcode to AAC by default)
+      if (options.audioCodec) {
+        command = command.audioCodec(options.audioCodec);
+      } else {
+        command = command.audioCodec('aac').audioBitrate('192k');
+      }
+
+      command
+        .output(outputPath)
+        .on('end', () => resolve(outputPath))
+        .on('error', (err: any) => reject(new Error(`Failed to convert HDR to SDR: ${err.message}`)))
         .run();
     });
   }

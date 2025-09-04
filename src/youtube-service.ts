@@ -55,10 +55,34 @@ export class YoutubeService {
     }
 
     async getStreamUrl(videoId: string): Promise<string | null> {
-        // Instead of trying to extract stream URLs (which is complex and unreliable),
-        // we'll return null to trigger the embed fallback in the renderer
-        console.log('YouTube stream URL extraction disabled - using embed fallback');
-        return null;
+        try {
+            console.log('Attempting to get YouTube stream URL for:', videoId);
+            
+            // Use yt-dlp to get the best stream URL
+            const videoUrl = `https://www.youtube.com/watch?v=${videoId}`;
+            const result = await ytDlpExec(videoUrl, {
+                dumpSingleJson: true,
+                format: 'best[ext=mp4]/best',
+                noCheckCertificates: true,
+                noWarnings: true,
+                preferFreeFormats: true,
+                addHeader: [
+                    'User-Agent:Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'
+                ]
+            });
+
+            if (result && result.url) {
+                console.log('Successfully extracted stream URL');
+                return result.url;
+            } else {
+                console.log('No stream URL available, using embed fallback');
+                return null;
+            }
+        } catch (error) {
+            const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+            console.log('Stream URL extraction failed, using embed fallback:', errorMessage);
+            return null;
+        }
     }
 
     async downloadVideo(videoId: string, title: string): Promise<{ success: boolean; filename?: string; error?: string }> {
@@ -179,6 +203,40 @@ export class YoutubeService {
             return `${hours}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
         } else {
             return `${minutes}:${seconds.toString().padStart(2, '0')}`;
+        }
+    }
+
+    async getVideoInfo(videoId: string): Promise<{ success: boolean; video?: any; error?: string }> {
+        try {
+            // Use youtube-sr to get video info by ID
+            const video = await ytsr.getVideo(`https://www.youtube.com/watch?v=${videoId}`);
+            
+            if (!video) {
+                return {
+                    success: false,
+                    error: 'Video not found or may be private/unavailable'
+                };
+            }
+            
+            // Return video info in the same format as search results
+            return {
+                success: true,
+                video: {
+                    id: videoId,
+                    title: video.title || 'Unknown Title',
+                    channel: video.channel?.name || 'Unknown Channel',
+                    duration: this.formatDuration(video.duration || 0),
+                    thumbnail: video.thumbnail?.url || '',
+                    url: `https://www.youtube.com/watch?v=${videoId}`,
+                    description: video.description || ''
+                }
+            };
+        } catch (error) {
+            console.error('Error getting video info:', error);
+            return {
+                success: false,
+                error: error instanceof Error ? error.message : 'Failed to get video information'
+            };
         }
     }
 

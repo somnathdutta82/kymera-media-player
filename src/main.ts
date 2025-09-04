@@ -6,6 +6,9 @@ import { VideoProcessor } from './video-processor';
 import { YoutubeService } from './youtube-service';
 import { InstagramService } from './instagram-service';
 
+// Disable hardware acceleration to avoid GPU process crashes on some systems
+app.disableHardwareAcceleration();
+
 class VideoPlayerApp {
   private mainWindow: BrowserWindow | null = null;
   private videoProcessor: VideoProcessor;
@@ -120,16 +123,44 @@ class VideoPlayerApp {
             const audioStream = metadata.streams.find(s => s.codecType === 'audio');
             const audioCodec = (audioStream?.codecName || '').toLowerCase();
             const chromiumFriendly = new Set(['aac', 'mp3', 'opus', 'vorbis', 'flac', 'pcm_s16le', 'pcm_s24le']);
+            const videoStream = metadata.streams.find(s => s.codecType === 'video');
+            const videoCodec = (videoStream?.codecName || '').toLowerCase();
+            const chromiumFriendlyVideo = new Set(['h264', 'avc1', 'vp8', 'vp9', 'av1']);
+
+            // If video codec is not Chromium-friendly, convert to H.264/AAC MP4
+            if (videoStream && !chromiumFriendlyVideo.has(videoCodec)) {
+              try {
+                const parsed = path.parse(filePath);
+                const outputPath = path.join(parsed.dir, `${parsed.name}_converted.mp4`);
+                await this.videoProcessor.convertVideo(filePath, outputPath, { format: 'mp4', videoCodec: 'libx264', audioCodec: 'aac', quality: '20' });
+                return { playablePath: outputPath, converted: true, action: 'converted', details: { reason: 'video-codec', videoCodec } };
+              } catch (e) {
+                // fall through if conversion fails
+              }
+            }
 
             if (audioStream && !chromiumFriendly.has(audioCodec) && (options?.enableSmartRemux ?? true)) {
               const parsed = path.parse(filePath);
-              const targetContainer = options?.remuxContainer || (ext === '.webm' ? '.webm' : '.mp4');
+              // Pick container compatible with the video codec
+              const defaultByVideo = ['vp8', 'vp9', 'av1'].includes(videoCodec) ? '.webm' : '.mp4';
+              let targetContainer = options?.remuxContainer || (ext === '.webm' ? '.webm' : (ext === '.mkv' ? defaultByVideo : '.mp4'));
+              // Fix incompatible combinations
+              if (targetContainer === '.mp4' && ['vp8', 'vp9'].includes(videoCodec)) {
+                targetContainer = '.webm';
+              }
+              if (targetContainer === '.webm' && (videoCodec === 'h264' || videoCodec === 'avc1' || videoCodec === 'hevc' || videoCodec === 'h265')) {
+                targetContainer = '.mp4';
+              }
+
               const outputPath = path.join(parsed.dir, `${parsed.name}_remux${targetContainer}`);
-              let remuxCodec = options?.remuxAudioCodec || 'aac';
+              let remuxCodec = options?.remuxAudioCodec || (targetContainer === '.webm' ? 'opus' : 'aac');
               const remuxBitrate = options?.remuxAudioBitrate || '192k';
               // Ensure container/codec compatibility
               if (targetContainer === '.webm' && remuxCodec === 'aac') {
                 remuxCodec = 'opus';
+              }
+              if (targetContainer === '.mp4' && remuxCodec === 'opus') {
+                remuxCodec = 'aac';
               }
               await this.videoProcessor.remuxTranscodeAudio(filePath, outputPath, { audioCodec: remuxCodec, bitrate: remuxBitrate });
               return { playablePath: outputPath, converted: true, remuxed: true, action: 'remuxed', details: { audioCodec: remuxCodec, bitrate: remuxBitrate, container: targetContainer } };
@@ -162,6 +193,27 @@ class VideoPlayerApp {
           return { playablePath: outputPath, converted: true, action: 'converted', details: { format: outExt, bitrate: outBitrate } };
         }
 
+        // Otherwise, for MKV/WEBM with tricky codecs, try full convert for compatibility
+        if ((ext === '.mkv' || ext === '.webm') && (options?.enableSmartRemux ?? true)) {
+          try {
+            const parsed = path.parse(filePath);
+            const meta = await this.videoProcessor.getMetadata(filePath).catch(() => null);
+            const v = meta?.streams.find((s:any) => s.codecType === 'video');
+            const vCodec = (v?.codecName || '').toLowerCase();
+            // Decide output container by video codec
+            const outContainer = ['vp8','vp9','av1'].includes(vCodec) ? '.webm' : '.mp4';
+            const outPath = path.join(parsed.dir, `${parsed.name}_converted${outContainer}`);
+            if (outContainer === '.webm') {
+              await this.videoProcessor.convertVideo(filePath, outPath, { format: 'webm', videoCodec: vCodec === 'av1' ? 'libaom-av1' : 'libvpx-vp9', audioCodec: 'libopus', quality: '30' });
+            } else {
+              await this.videoProcessor.convertVideo(filePath, outPath, { format: 'mp4', videoCodec: 'libx264', audioCodec: 'aac', quality: '20' });
+            }
+            return { playablePath: outPath, converted: true, action: 'converted', details: { container: outContainer } };
+          } catch (e) {
+            // fall through
+          }
+        }
+
         // Otherwise return original path
         return { playablePath: filePath, converted: false };
       } catch (error) {
@@ -177,6 +229,19 @@ class VideoPlayerApp {
       } catch (error) {
         console.error('Error getting video metadata:', error);
         throw error;
+      }
+    });
+
+    // Detect HDR capabilities in a file
+    ipcMain.handle('detect-hdr', async (_, filePath: string) => {
+      try {
+        const meta = await this.videoProcessor.getMetadata(filePath);
+        const v = meta.streams.find(s => s.codecType === 'video');
+        const isHDR10 = !!(v && (v as any).isHDR10);
+        return { isHDR10, colorTransfer: (v as any)?.colorTransfer, colorPrimaries: (v as any)?.colorPrimaries, colorSpace: (v as any)?.colorSpace };
+      } catch (error) {
+        console.error('Error detecting HDR:', error);
+        return { isHDR10: false };
       }
     });
 
@@ -221,6 +286,16 @@ class VideoPlayerApp {
       }
     });
 
+    // Convert HDR10 -> SDR for playback compatibility
+    ipcMain.handle('convert-hdr-to-sdr', async (_, inputPath: string, outputPath: string, options?: any) => {
+      try {
+        return await this.videoProcessor.convertHDRToSDR(inputPath, outputPath, options || {});
+      } catch (error) {
+        console.error('Error converting HDR to SDR:', error);
+        throw error;
+      }
+    });
+
     // Handle video/audio trimming
     ipcMain.handle('trim-video', async (_, inputPath: string, outputPath: string, startTime: string, endTime: string, extractAudioOnly: boolean) => {
       try {
@@ -247,6 +322,15 @@ class VideoPlayerApp {
       } catch (error) {
         console.error('Error getting YouTube stream URL:', error);
         throw error;
+      }
+    });
+
+    ipcMain.handle('get-youtube-video-info', async (_, videoId: string) => {
+      try {
+        return await this.youtubeService.getVideoInfo(videoId);
+      } catch (error) {
+        console.error('Error getting YouTube video info:', error);
+        return null; // Return null if info can't be fetched
       }
     });
 
@@ -286,6 +370,22 @@ class VideoPlayerApp {
           success: false,
           error: error instanceof Error ? error.message : 'Unknown error occurred'
         };
+      }
+    });
+
+    // Open Windows Bluetooth/Sound settings
+    ipcMain.handle('open-system-settings', async (_, which: 'bluetooth' | 'sound') => {
+      try {
+        // Windows specific URIs
+        if (process.platform !== 'win32') return false;
+        const { exec } = require('child_process');
+        const uri = which === 'bluetooth' ? 'ms-settings:bluetooth' : 'ms-settings:sound';
+        // Use start to open URI scheme
+        exec(`start ${uri}`);
+        return true;
+      } catch (e) {
+        console.error('open-system-settings error:', e);
+        return false;
       }
     });
   }
